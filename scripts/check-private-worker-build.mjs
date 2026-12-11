@@ -38,7 +38,7 @@ for (const required of [
   "preview_urls = false",
   "run_worker_first = true",
   'USAGE_ANALYTICS_ENABLED = "false"',
-]) assert.ok(config.split("\n").includes(required), `Missing staging restriction: ${required}`);
+]) assert.ok(config.split(/\r?\n/).includes(required), `Missing staging restriction: ${required}`);
 assert.doesNotMatch(config, /^\s*(routes?|custom_domain)\s*=/m);
 const migrations = (await readdir("server/migrations")).filter(file => file.endsWith(".sql")).sort();
 assert.deepEqual(migrations, ["0001_identity.sql", "0002_usage.sql"]);
@@ -96,7 +96,7 @@ for (const required of [
   "preview_urls = false",
   "run_worker_first = true",
   'USAGE_ANALYTICS_ENABLED = "false"',
-]) assert.ok(passwordConfig.split("\n").includes(required), `Missing staging restriction: ${required}`);
+]) assert.ok(passwordConfig.split(/\r?\n/).includes(required), `Missing staging restriction: ${required}`);
 assert.doesNotMatch(passwordConfig, /^\s*(routes?|custom_domain|STAGING_GATE_SHA256)\s*=/m);
 
 const passwordBuild = await bundleWorker("server/password-staging-worker.mjs");
