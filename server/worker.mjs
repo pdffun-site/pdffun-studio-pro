@@ -1,6 +1,10 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 
-const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+// Keep the native receiver for both the token POST and Google's signing keys.
+const workerFetch = (url, init) => globalThis.fetch(url, init);
+const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"), {
+  [customFetch]: workerFetch,
+});
 const authorizeURL = "https://accounts.google.com/o/oauth2/v2/auth";
 const tokenURL = "https://oauth2.googleapis.com/token";
 const loginCookie = "__Host-pdffun-oauth";
@@ -228,11 +232,7 @@ async function updateAccess(request, env, admin, allowedAdmins) {
   return redirect("/admin");
 }
 
-// Workers' native fetch depends on its global receiver. Keep the lookup inside
-// a wrapper so the OAuth handler can inject a transport without detaching fetch.
-const exchangeWithGoogle = (url, init) => globalThis.fetch(url, init);
-
-export function createWorker({ exchange = exchangeWithGoogle, verify = verifyGoogle } = {}) {
+export function createWorker({ exchange = workerFetch, verify = verifyGoogle } = {}) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);

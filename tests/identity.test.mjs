@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generateKeyPair, SignJWT } from "jose";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createWorker, verifyGoogle } from "../server/worker.mjs";
 import { createTestDatabase } from "./helpers/d1-fixture.mjs";
 
@@ -176,4 +176,34 @@ test("the default OAuth transport preserves the Workers fetch receiver", async t
   assert.deepEqual(diagnostics, [
     { event: "pdffun_google_oauth", stage: "token_exchange_rejected", status: 400, reason: "invalid_grant" },
   ]);
+});
+
+test("default token exchange and signing-key fetch complete sign-up in a receiver-sensitive runtime", async t => {
+  const visits = [];
+  const env = environment();
+  const jwk = { ...await exportJWK(keys.publicKey), alg: "RS256", use: "sig" };
+  let nonce;
+  t.mock.method(globalThis, "fetch", async function (url) {
+    assert.equal(this, globalThis);
+    visits.push(String(url));
+    if (String(url) === "https://oauth2.googleapis.com/token") {
+      return Response.json({ id_token: await token("receiver-fixture", nonce) });
+    }
+    assert.equal(String(url), "https://www.googleapis.com/oauth2/v3/certs");
+    return Response.json({ keys: [jwk] });
+  });
+  const worker = createWorker();
+  const start = await send(worker, env, "/auth/google");
+  const authorize = new URL(start.headers.get("Location"));
+  nonce = authorize.searchParams.get("nonce");
+  const callback = await send(worker, env, "/auth/callback?" + new URLSearchParams({
+    state: authorize.searchParams.get("state"), code: "fixture-code",
+  }), { headers: { cookie: cookiePart(start.headers.get("Set-Cookie")) } });
+  assert.equal(callback.headers.get("Location"), "/studio");
+  const session = callback.headers.getSetCookie().find(value => value.startsWith("__Host-pdffun-session="));
+  assert.ok(session);
+  const profile = await send(worker, env, "/api/me", { headers: { cookie: cookiePart(session) } });
+  assert.equal(profile.status, 200);
+  assert.equal((await profile.json()).subject, "receiver-fixture");
+  assert.deepEqual(visits, ["https://oauth2.googleapis.com/token", "https://www.googleapis.com/oauth2/v3/certs"]);
 });
