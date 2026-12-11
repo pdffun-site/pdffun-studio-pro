@@ -5,9 +5,10 @@ const migrations = ["0001_identity.sql", "0002_usage.sql"];
 const schemas = await Promise.all(migrations.map(file =>
   readFile(new URL("../../server/migrations/" + file, import.meta.url), "utf8")));
 
-export function createTestDatabase() {
+export function createTestDatabase({ analytics = true } = {}) {
   const sql = new DatabaseSync(":memory:");
-  for (const schema of schemas) sql.exec(schema);
+  sql.exec(schemas[0]);
+  if (analytics) sql.exec(schemas[1]);
   const binding = {
     prepare(query) {
       return {
@@ -36,5 +37,5 @@ export function createTestDatabase() {
     },
   };
 
-  return { binding, close: () => sql.close() };
+  return { binding, applyUsageMigration: () => sql.exec(schemas[1]), close: () => sql.close() };
 }

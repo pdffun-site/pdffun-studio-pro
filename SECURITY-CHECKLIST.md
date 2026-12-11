@@ -17,7 +17,7 @@
 
 ## Usage analytics deployment
 
-- Usage analytics default to disabled. Confirm both D1 migrations are present before enabling `USAGE_ANALYTICS_ENABLED`.
+- Usage analytics default to disabled. Confirm both D1 migrations are present before enabling `USAGE_ANALYTICS_ENABLED`. The analytics API checks both aggregate schemas and blocks collection while either is unavailable.
 - The preference is off by default and respects Global Privacy Control and Do Not Track. A signed-in member's counts are tied to the server-verified account. Guest rows store only a UTC day, catalog tool ID and count.
 - The request body is limited to a known tool ID. The app stores no document data, filenames, IP addresses, browser fingerprints or guest IDs in analytics tables.
 - Rows older than the 30-day UTC window are pruned on later analytics activity. Disabling collection does not immediately purge existing rows. Review deletion and D1 quota procedures before wider use.

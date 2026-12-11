@@ -1,10 +1,30 @@
 const retentionDays = 30;
 const catalogs = new WeakMap();
 const maintenance = new WeakMap();
+const schemaChecks = new WeakMap();
 const dateKey = date => date.toISOString().slice(0, 10);
 
 export const usageEnabled = env => env.USAGE_ANALYTICS_ENABLED === "true";
 export const hasPrivacySignal = request => request.headers.get("Sec-GPC") === "1" || request.headers.get("DNT") === "1";
+
+export async function usageSchemaReady(db) {
+  if (schemaChecks.has(db)) return schemaChecks.get(db);
+  const check = (async () => {
+    try {
+      await Promise.all([
+        db.prepare("SELECT day, tool, runs FROM guest_tool_usage LIMIT 0").all(),
+        db.prepare("SELECT subject, day, tool, runs FROM member_tool_usage LIMIT 0").all(),
+      ]);
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+  schemaChecks.set(db, check);
+  if (await check) return true;
+  schemaChecks.delete(db);
+  return false;
+}
 
 async function getCatalog(assets, origin) {
   if (!catalogs.has(assets)) {

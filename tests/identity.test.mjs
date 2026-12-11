@@ -150,6 +150,36 @@ test("admin session revocation is audited, idempotent, and restricted to non-adm
   assert.deepEqual(audit.results.map(row => [row.action, row.target]), [["revoke", "account-123"]]);
 });
 
+test("analytics fail closed before migration 0002 and recover without disturbing identity", async () => {
+  const db = createTestDatabase({ analytics: false });
+  const env = environment();
+  env.DB = db.binding;
+  env.USAGE_ANALYTICS_ENABLED = "true";
+  env.ASSETS = { fetch: () => Response.json([["merge-pdf", "Merge PDF"]]) };
+  const google = fakeGoogle("admin-123");
+  const cookie = await signIn(google, env);
+  const config = async () => (await send(google.worker, env, "/api/usage")).json();
+  const post = () => send(google.worker, env, "/api/usage", {
+    method: "POST", headers: { origin: base, "Content-Type": "text/plain" }, body: "merge-pdf",
+  });
+  try {
+    assert.deepEqual(await config(), { enabled: false });
+    assert.equal((await post()).status, 503);
+    const before = await send(google.worker, env, "/admin", { headers: { cookie } });
+    assert.equal(before.status, 200);
+    assert.match(await before.text(), /temporarily unavailable/);
+
+    db.applyUsageMigration();
+    assert.deepEqual(await config(), { enabled: true });
+    assert.equal((await post()).status, 204);
+    assert.equal((await db.binding.prepare("SELECT COUNT(*) AS n FROM guest_tool_usage").bind().first()).n, 1);
+    assert.equal((await db.binding.prepare("SELECT COUNT(*) AS n FROM users").bind().first()).n, 1);
+    assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie } })).status, 200);
+  } finally {
+    db.close();
+  }
+});
+
 test("usage analytics store only daily guest and server-authenticated member counts", async () => {
   const env = environment();
   env.USAGE_ANALYTICS_ENABLED = "true";

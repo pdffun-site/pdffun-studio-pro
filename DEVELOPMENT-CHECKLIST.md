@@ -21,6 +21,7 @@
 - [x] Verify active owner-only Worker, environment revision 10, and an archived rollback version. Previous live OAuth rotation, admin authorization and logout checks are recorded in the [security checklist](SECURITY-CHECKLIST.md).
 - [ ] Restore Sites Git source access. The previous retry returned 502. The current Cloud executor failed to initialize, so a fresh authenticated Git retry is pending.
 - [ ] Save an archive-backed private Site version from its matching pushed source. Preserve the current version and its environment bindings as the rollback target.
+- [x] Fail closed if analytics is flagged on before the required D1 tables and columns are available. Regression coverage exercises migration while retaining an existing admin session.
 - [ ] Apply and verify D1 migration 0002 before enabling analytics. Live D1 currently lists only users, sessions, login_requests and admin_events.
 - [ ] Verify private Google sign-in, Super Admin, sign-out, access protection, D1 cleanup, opt-in analytics and opt-out on the new version. Roll back to the archived version if those checks fail.
 
