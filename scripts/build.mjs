@@ -91,6 +91,9 @@ const policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-
 await Promise.all(pages.map(async file => {
   const path = resolve(dist, file);
   let html = await readFile(path, "utf8");
+  if (!identityBuild && file === "studio.html") {
+    html = html.replace(/\s*<section id="studioAccount"[\s\S]*?<\/section>/, "");
+  }
   const metadata = `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
     (privateBuild ? '<meta name="robots" content="noindex,nofollow">' : '') +
     (identityBuild && file === "studio.html" ? '<meta name="pdffun-identity" content="enabled">' : '');
