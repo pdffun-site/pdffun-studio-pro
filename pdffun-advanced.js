@@ -60,11 +60,15 @@
 
     async "extract-pdf-attachments"(_, { ensurePdf, textResult }) {
       return withPdf(await ensurePdf(), async pdf => {
-        const attachments = Array.from((await pdf.getAttachments())?.values() || []);
+        const attachments = Array.from(await pdf.getAttachments() || []);
         if (!attachments.length) throw Error("This PDF has no embedded attachments.");
         const zip = new window.JSZip();
-        const names = attachments.map((attachment, index) => `${index + 1}-${safeFile(attachment.filename)}`);
-        attachments.forEach((attachment, index) => zip.file(names[index], attachment.content));
+        const names = attachments.map(([, attachment], index) => `${index + 1}-${safeFile(attachment.filename)}`);
+        for (const [index, [id, attachment]] of attachments.entries()) {
+          const content = attachment.content ?? await pdf.getAttachmentContent(id);
+          if (!content) throw Error(`Could not read attachment: ${attachment.filename}`);
+          zip.file(names[index], content);
+        }
         return {
           ...textResult(names.join("\n"), "attachments.zip", "application/zip"),
           downloadBytes: await zip.generateAsync({ type: "uint8array" }),

@@ -70,8 +70,9 @@ for (const tool of tools) {
         const properties = await page.evaluate(id =>
           window.PDFFun.withPdf(window.PDFFun.state.outputBytes, async pdf => {
             if (id === "pdf-page-labels") return pdf.getPageLabels();
-            const files = Array.from((await pdf.getAttachments()).values());
-            return files.map(file => [file.filename, new TextDecoder().decode(file.content)]);
+            return Promise.all(Array.from(await pdf.getAttachments(), async ([id, file]) => [
+              file.filename, new TextDecoder().decode(file.content ?? await pdf.getAttachmentContent(id)),
+            ]));
           }), mode);
         if (mode === "pdf-page-labels") expect(properties).toEqual(["Appendix-1", "Appendix-2", "Appendix-3"]);
         else expect(properties).toEqual([["sample.txt", "PDFFun sample attachment"]]);
