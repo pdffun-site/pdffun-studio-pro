@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "test:browser": "npm run build && playwright test"
+    "test:browser": "npm run build && playwright test",
+    "test:identity": "npm run build -- --private --identity && playwright test --config playwright.identity.config.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/ara": "1.0.0",

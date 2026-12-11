@@ -1,44 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { generateKeyPair, SignJWT } from "jose";
 import { createWorker, verifyGoogle } from "../server/worker.mjs";
+import { createTestDatabase } from "./helpers/d1-fixture.mjs";
 
 const base = "https://preview.example.test";
-const schema = await readFile(new URL("../server/migrations/0001_identity.sql", import.meta.url), "utf8");
 const keys = await generateKeyPair("RS256");
 const audience = "test.apps.googleusercontent.com";
 
 function environment() {
-  const sql = new DatabaseSync(":memory:");
-  sql.exec(schema);
-  const DB = {
-    prepare(query) {
-      return {
-        bind(...args) {
-          const statement = sql.prepare(query);
-          return {
-            first: async () => statement.get(...args),
-            run: async () => ({ meta: statement.run(...args) }),
-          };
-        },
-        all: async () => ({ results: sql.prepare(query).all() }),
-      };
-    },
-    async batch(statements) {
-      sql.exec("BEGIN TRANSACTION");
-      try {
-        const results = [];
-        for (const statement of statements) results.push(await statement.run());
-        sql.exec("COMMIT");
-        return results;
-      } catch (error) {
-        sql.exec("ROLLBACK");
-        throw error;
-      }
-    },
-  };
+  const { binding: DB } = createTestDatabase();
   return {
     PUBLIC_ORIGIN: base, GOOGLE_CLIENT_ID: audience, GOOGLE_CLIENT_SECRET: "test-secret",
     ADMIN_GOOGLE_SUBJECTS: "admin-123", DB,

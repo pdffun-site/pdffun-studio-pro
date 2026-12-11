@@ -145,7 +145,10 @@ async function adminPanel(env) {
   const rows = latest.results.map(event =>
     `<li>${escapeHTML(event.action)} · ${escapeHTML(event.target)} · ${new Date(event.created_at * 1000).toISOString()}</li>`);
   const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Super Admin | PDFFun</title><link rel="stylesheet" href="/v6.css"><link rel="stylesheet" href="/hybrid.css"></head><body class="premium-inner"><main><a href="/studio">My workspace</a><h1>Super Admin</h1><dl><dt>Registered accounts</dt><dd>${totals.accounts}</dd><dt>Disabled accounts</dt><dd>${totals.disabled}</dd><dt>Active sessions</dt><dd>${totals.sessions}</dd></dl><h2>Account access</h2><form method="post" action="/api/admin/access"><label>Google account subject <input name="subject" required maxlength="255"></label><br><button type="submit" name="action" value="disable">Disable account</button> <button type="submit" name="action" value="enable">Enable account</button></form><h2>Recent admin actions</h2><ul>${rows.join("") || "<li>No recent actions</li>"}</ul></main></body></html>`;
-  return new Response(body, { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
+  // Same-origin form navigation needs an Origin header for the admin CSRF check.
+  return new Response(body, { headers: {
+    ...headers, "Referrer-Policy": "same-origin", "Content-Type": "text/html; charset=utf-8",
+  } });
 }
 
 async function updateAccess(request, env, admin, allowedAdmins) {
