@@ -50,6 +50,12 @@ export function createStagingWorker({ app = worker, verify = verifyAccessJWT } =
       const headers = new Headers(request.headers);
       headers.delete("Cf-Access-Jwt-Assertion");
       headers.delete("Cf-Access-Authenticated-User-Email");
+      headers.delete("Cf-Access-Client-Id");
+      headers.delete("Cf-Access-Client-Secret");
+      const cookies = (headers.get("cookie") || "").split(";").map(part => part.trim())
+        .filter(part => part && !/^(?:CF_Authorization|CF_AppSession)=/i.test(part));
+      if (cookies.length) headers.set("cookie", cookies.join("; "));
+      else headers.delete("cookie");
       return app.fetch(new Request(request, { headers }), env, context);
     },
   };
