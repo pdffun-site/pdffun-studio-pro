@@ -56,6 +56,18 @@
     { id: "file-checksum", name: "File SHA-256 Checksum", cat: "security", accept: "", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Generate a SHA-256 fingerprint of any file for integrity comparisons.", input: "any" },
     { id: "compare-pdf-text", name: "Compare PDF Text", cat: "ai", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Compare selectable text page by page and report changed or missing text.", multiple: true },
     { id: "pdf-text-statistics", name: "PDF Text Statistics", cat: "ai", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Count selectable words and characters per page and across the document." },
+    { id: "edit-pdf-metadata", name: "Edit PDF Metadata", cat: "organize", desc: "Update the document title and author without editing page content.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "pdf-page-labels", name: "Set PDF Page Labels", cat: "organize", desc: "Set the prefix and starting number shown in supported PDF viewers.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "attach-pdf-files", name: "Attach Files to PDF", cat: "organize", desc: "Select the base PDF first, then files to embed as PDF attachments.", accept: "", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", input: "any", multiple: true },
+    { id: "extract-pdf-attachments", name: "Extract PDF Attachments", cat: "convert-from", desc: "Download the files embedded in a PDF as a ZIP archive.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "fill-pdf-form", name: "Fill PDF Form from JSON", cat: "organize", desc: "Fill existing text fields, checkboxes, and choice fields using a JSON object.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "export-pdf-form-values", name: "Export PDF Form Values", cat: "convert-from", desc: "Save supported form field names and their entered values as JSON.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "remove-pdf-links", name: "Remove PDF Link Annotations", cat: "security", desc: "Remove clickable PDF link annotations while retaining visible page content.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "pdf-booklet", name: "PDF Booklet Layout", cat: "organize", desc: "Impose PDF pages as images on duplex landscape A4 sheets in booklet order.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "pdf-poster", name: "PDF Poster Tiles", cat: "organize", desc: "Render one PDF page as four printable A4 tiles.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "remove-blank-pdf-pages", name: "Remove Blank PDF Pages", cat: "organize", desc: "Remove pages that render as nearly pure white while keeping other pages intact.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "export-pdf-bookmarks", name: "Export PDF Bookmarks", cat: "convert-from", desc: "Export bookmark titles, nesting depth and resolved page numbers as JSON.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "pdf-contact-sheet", name: "PDF Thumbnail Contact Sheet", cat: "convert-from", desc: "Create one PNG overview of the first 24 PDF pages.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
   ];
 
   // Application Global State

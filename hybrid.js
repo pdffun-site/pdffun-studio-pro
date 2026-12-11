@@ -24,6 +24,18 @@
   "file-checksum": "M8 3 6 21M18 3l-2 18M3 9h18M2 15h18m8-3h4",
   "compare-pdf-text": "M3 4h7v16H3z M14 4h7v16h-7z M5 8h3m8 0h3M5 12h2m9 3h3",
   "pdf-text-statistics": "M4 20h16M7 17v-5m5 5V5m5 12V8",
+  "edit-pdf-metadata": "M5 3h12v18H5z M8 7h6m-6 4h3m1 7 2-4 5-5 2 2-5 5z",
+  "pdf-page-labels": "M3 5h11l7 7-7 7H3z M7 9h.01 M9 15l4-5 4 5",
+  "attach-pdf-files": "M8 11l5-5a3 3 0 0 1 4 4l-7 7a4 4 0 0 1-6-6l7-7m4 5-5 5",
+  "extract-pdf-attachments": "M3 5h7l2 2h9v12H3z M12 9v6m-3-3 3 3 3-3",
+  "fill-pdf-form": "M4 3h16v18H4z M7 7l2 2 3-3m2 2h3 M7 13h4v4H7z m7 2h3",
+  "export-pdf-form-values": "M4 3h12v18H4z M7 8h6m-6 4h4 m3 5h7m-3-3 3 3-3 3",
+  "remove-pdf-links": "M3 3l18 18M9 7l4-4a4 4 0 0 1 6 6l-2 2m-3 6-2 2a4 4 0 0 1-6-6l2-2",
+  "pdf-booklet": "M3 5h8l1 2 1-2h8v14h-8l-1 2-1-2H3z M12 8v12 M6 9h3m6 0h3",
+  "pdf-poster": "M3 3h18v18H3z M12 3v18M3 12h18m3-5h2m8 10h2",
+  "remove-blank-pdf-pages": "M4 3h13v15H4z M8 21h12V7m-12 4h5",
+  "export-pdf-bookmarks": "M5 3h11v17l-5.5-4L5 20z M17 10h4m-2-2 2 2-2 2",
+  "pdf-contact-sheet": "M3 4h18v16H3z M6 7h4v4H6z m8 0h4v4h-4z M6 14h4v3H6z m8 0h4v3h-4z",
 };
   window.hybridIcon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id] || 'M5 3h10l4 4v14H5z M15 3v5h4 M8 12h8m-8 4h6'}"/></svg>`;
 

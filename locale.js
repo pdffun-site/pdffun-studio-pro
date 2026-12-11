@@ -74,6 +74,18 @@
     "pdf-link-report": ["Informe de enlaces PDF", "Rapport de liens PDF"], "pdf-form-report": ["Informe de formularios PDF", "Rapport de formulaires PDF"],
     "pdf-safety-report": ["Inspección de seguridad PDF", "Inspection de sécurité PDF"], "file-checksum": ["Suma SHA-256", "Empreinte SHA-256"],
     "compare-pdf-text": ["Comparar texto de PDF", "Comparer le texte de PDF"], "pdf-text-statistics": ["Estadísticas de texto PDF", "Statistiques de texte PDF"],
+    "edit-pdf-metadata": ["Editar metadatos PDF", "Modifier les métadonnées PDF"],
+    "pdf-page-labels": ["Definir etiquetas de páginas", "Définir les libellés de pages"],
+    "attach-pdf-files": ["Adjuntar archivos a PDF", "Joindre des fichiers au PDF"],
+    "extract-pdf-attachments": ["Extraer adjuntos de PDF", "Extraire les pièces jointes PDF"],
+    "fill-pdf-form": ["Rellenar formulario PDF con JSON", "Remplir un formulaire PDF avec JSON"],
+    "export-pdf-form-values": ["Exportar valores de formulario PDF", "Exporter les valeurs de formulaire PDF"],
+    "remove-pdf-links": ["Eliminar enlaces interactivos PDF", "Supprimer les liens interactifs PDF"],
+    "pdf-booklet": ["Crear cuadernillo PDF", "Créer un livret PDF"],
+    "pdf-poster": ["Dividir PDF en mosaico", "Mosaïque d’affiche PDF"],
+    "remove-blank-pdf-pages": ["Eliminar páginas en blanco", "Supprimer les pages blanches"],
+    "export-pdf-bookmarks": ["Exportar marcadores de PDF", "Exporter les signets PDF"],
+    "pdf-contact-sheet": ["Crear hoja de miniaturas PDF", "Créer une planche de vignettes PDF"],
   };
 
   const key = "pdffun-locale";

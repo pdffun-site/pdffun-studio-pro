@@ -158,7 +158,7 @@
         </div>`,
     };
 
-    box.innerHTML = map[toolId] || window.PDFFunExtra?.options[toolId] || "";
+    box.innerHTML = map[toolId] || window.PDFFunAdvanced.options[toolId] || window.PDFFunExtra?.options[toolId] || "";
     box.hidden = !box.innerHTML;
 
   }
@@ -335,12 +335,18 @@
           ctx.font = "36px system-ui";
           ctx.fillText("PDFFun sample photo", 55, 216);
           sample = new File([dataUrlToUint8Array(canvas.toDataURL("image/jpeg"))], "sample.jpg", { type: "image/jpeg" });
-        } else if (tool.input === "text" || tool.input === "any") {
+        } else if (tool.input === "text" || (tool.input === "any" && tool.id !== "attach-pdf-files")) {
           sample = new File(["PDFFun sample\nDesigned for local document workflows."], "sample.txt", { type: "text/plain" });
         } else {
-          sample = new File([await createSampleMultiPagePdf(undefined, tool.id === "flatten-pdf")], "sample.pdf", { type: "application/pdf" });
+          const form = ["flatten-pdf", "fill-pdf-form", "export-pdf-form-values"].includes(tool.id);
+          let bytes = await createSampleMultiPagePdf(undefined, form);
+          if (["extract-pdf-attachments", "remove-blank-pdf-pages", "remove-pdf-links", "export-pdf-bookmarks"].includes(tool.id)) {
+            bytes = await window.PDFFunAdvanced.sample(tool.id, bytes);
+          }
+          sample = new File([bytes], "sample.pdf", { type: "application/pdf" });
         }
-        const second = tool.multiple ? new File([sample], "second-" + sample.name, { type: sample.type }) : null;
+        const second = tool.id === "attach-pdf-files" ? new File(["PDFFun sample attachment"], "sample.txt", { type: "text/plain" }) :
+          tool.multiple ? new File([sample], "second-" + sample.name, { type: sample.type }) : null;
         await acceptFiles(second ? [sample, second] : [sample], false);
       }
       await runTool();
@@ -361,7 +367,7 @@
       throw Error("Select a PDF or explicitly load a sample first.");
     };
 
-    const extension = window.PDFFunExtra.handlers[toolId];
+    const extension = window.PDFFunAdvanced.handlers[toolId] || window.PDFFunExtra.handlers[toolId];
     if (extension) {
       return extension(toolId, { ensurePdf, value, parsePageSelection, pdfResult, textResult, renderToCanvas, files: state.uploadedFiles });
     }

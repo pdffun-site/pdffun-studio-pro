@@ -54,9 +54,28 @@ for (const tool of tools) {
       const counts = {
         "merge-pdf": 6, "split-pdf": 2, "visual-page-deleter": 2, "organize-pdf": 1, "jpg-to-pdf": 2,
         "reverse-pdf": 3, "interleave-pdfs": 6, "duplicate-pages": 4, "insert-blank-pages": 4,
-        "two-up-pdf": 2, "blank-pdf": 1, "pdf-grayscale": 3, "pdf-invert-colors": 3, "rasterize-pdf": 3,
+        "two-up-pdf": 2, "blank-pdf": 1, "pdf-booklet": 2, "pdf-poster": 4, "remove-blank-pdf-pages": 3, "pdf-grayscale": 3, "pdf-invert-colors": 3, "rasterize-pdf": 3,
       };
       if (counts[tool.id]) expect(doc.getPageCount()).toBe(counts[tool.id]);
+      if (tool.id === "edit-pdf-metadata") {
+        expect(doc.getTitle()).toBe("Updated title");
+        expect(doc.getAuthor()).toBe("PDFFun user");
+      }
+      if (tool.id === "fill-pdf-form") expect(doc.getForm().getTextField("sample-note").getText()).toBe("Updated example");
+      if (tool.id === "remove-pdf-links") expect(doc.getPage(0).node.Annots().size()).toBe(0);
+      if (tool.id === "pdf-poster") expect(doc.getPage(3).getWidth()).toBeCloseTo(595.28);
+      if (tool.id === "pdf-booklet") expect(doc.getPage(0).getWidth()).toBeCloseTo(841.89);
+      if (tool.id === "pdf-page-labels" || tool.id === "attach-pdf-files") {
+        const mode = tool.id;
+        const properties = await page.evaluate(id =>
+          window.PDFFun.withPdf(window.PDFFun.state.outputBytes, async pdf => {
+            if (id === "pdf-page-labels") return pdf.getPageLabels();
+            const files = Array.from((await pdf.getAttachments()).values());
+            return files.map(file => [file.filename, new TextDecoder().decode(file.content)]);
+          }), mode);
+        if (mode === "pdf-page-labels") expect(properties).toEqual(["Appendix-1", "Appendix-2", "Appendix-3"]);
+        else expect(properties).toEqual([["sample.txt", "PDFFun sample attachment"]]);
+      }
       if (tool.id === "rotate-pdf") expect(doc.getPage(0).getRotation().angle).toBe(90);
       if (tool.id === "crop-pdf") expect(doc.getPage(0).getCropBox().width).toBe(440);
       if (tool.id === "resize-pdf") expect(doc.getPage(0).getWidth()).toBeCloseTo(595.28, 2);
@@ -74,6 +93,10 @@ for (const tool of tools) {
       if (tool.id === "compress-target") expect(bytes.length).toBeLessThanOrEqual(200 * 1024);
     } else if (name.endsWith(".pptx") || name.endsWith(".zip")) {
       const zip = await JSZip.loadAsync(bytes);
+      if (tool.id === "extract-pdf-attachments") {
+        expect(Object.keys(zip.files)).toEqual(["1-sample.txt"]);
+        expect(await zip.file("1-sample.txt").async("string")).toBe("PDFFun sample attachment");
+      }
       if (name.endsWith(".pptx")) expect(zip.file("ppt/slides/slide3.xml")).toBeTruthy();
       if (tool.id === "split-pages-zip") {
         const entries = Object.keys(zip.files);
@@ -86,12 +109,20 @@ for (const tool of tools) {
       }
     } else if (name.endsWith(".png")) {
       expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      if (tool.id === "pdf-contact-sheet") {
+        expect(bytes.readUInt32BE(16)).toBe(660);
+        expect(bytes.readUInt32BE(20)).toBe(260);
+      }
     } else if (name.endsWith(".webp")) {
       expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
     } else if (name.endsWith(".json")) {
       const data = JSON.parse(bytes.toString());
-      expect(data.pageCount).toBe(3);
-      expect(data.pages[0].text).toContain("Sample page 1");
+      if (tool.id === "export-pdf-bookmarks") expect(data.bookmarks).toEqual([{ title: "Sample chapter", depth: 0, page: 2 }]);
+      else if (tool.id === "export-pdf-form-values") expect(data.fields).toEqual([{ name: "sample-note", value: "Example form value" }]);
+      else {
+        expect(data.pageCount).toBe(3);
+        expect(data.pages[0].text).toContain("Sample page 1");
+      }
     } else if (tool.id === "pdf-link-report") {
       expect(bytes.toString()).toBe("page,destination");
     } else {
@@ -222,4 +253,18 @@ test("a generated collection page leads to the working editor", async ({ page })
   await page.getByRole("link", { name: "Open PDF Page to PNG" }).click();
   await expect(page.locator("#activeToolTitle")).toHaveText("PDF Page to PNG");
   await expect(page.locator("#optExtra")).toHaveValue("1");
+});
+
+test("form value export skips password fields and keeps ordinary values", async ({ page }) => {
+  await page.goto("/?tool=export-pdf-form-values");
+  const doc = await PDFDocument.load(await pdfFixture());
+  const secret = doc.getForm().createTextField("secret");
+  secret.enablePassword();
+  secret.setText("never export this value");
+  secret.addToPage(doc.getPage(0), { x: 50, y: 420, width: 150, height: 25 });
+  await page.locator("#primaryFileInput").setInputFiles({
+    name: "password-field.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()),
+  });
+  const { bytes } = await run(page, "#processBtn");
+  expect(JSON.parse(bytes.toString("utf8"))).toEqual({ fields: [{ name: "client", value: "PDFFun" }] });
 });

@@ -170,7 +170,7 @@
           `Document JavaScript action groups: ${Object.keys(actions || {}).length}`,
           `Pages with JavaScript actions: ${pagesWithActions}`,
           `Open action: ${openAction ? "Present" : "Not found"}`,
-          `Embedded attachments: ${Object.keys(attachments || {}).length}`,
+          `Embedded attachments: ${attachments?.size ?? 0}`,
           `Form field names: ${Object.keys(fields || {}).length}`,
           `Link annotations: ${linkCount}`,
           `Digital signature indicator: ${metadata.info.IsSignaturesPresent ? "Present" : "Not found"}`,
