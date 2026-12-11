@@ -46,14 +46,19 @@ try {
     }
     $npm = if ($env:OS -eq 'Windows_NT') { 'npm.cmd' } else { 'npm' }
 
+    $AccountId = $AccountId.ToLowerInvariant()
+    $AccountSubdomain = $AccountSubdomain.ToLowerInvariant()
+    $DatabaseId = $DatabaseId.ToLowerInvariant()
+    $DatabaseName = $DatabaseName.ToLowerInvariant()
+    $WorkerName = $WorkerName.ToLowerInvariant()
     $origin = "https://$WorkerName.$AccountSubdomain"
     $template = Get-Content -LiteralPath 'server/wrangler.cardfree.example.toml' -Raw
-    $config = $template.Replace('name = "pdffun-cardfree-staging"', "name = `"$WorkerName`"`naccount_id = `"$AccountId`"").
-        Replace('workers_dev = true', 'workers_dev = false').
-        Replace('https://pdffun-stage-placeholder.workers-subdomain-placeholder.workers.dev', $origin).
-        Replace('GOOGLE_CLIENT_ID = ""', "GOOGLE_CLIENT_ID = `"$GoogleClientId`"").
-        Replace('database_name = "pdffun-staging-only"', "database_name = `"$DatabaseName`"").
-        Replace('00000000-0000-0000-0000-000000000000', $DatabaseId)
+    $config = $template.Replace('name = "pdffun-cardfree-staging"', "name = `"$WorkerName`"`naccount_id = `"$AccountId`"")
+    $config = $config.Replace('workers_dev = true', 'workers_dev = false')
+    $config = $config.Replace('https://pdffun-stage-placeholder.workers-subdomain-placeholder.workers.dev', $origin)
+    $config = $config.Replace('GOOGLE_CLIENT_ID = ""', "GOOGLE_CLIENT_ID = `"$GoogleClientId`"")
+    $config = $config.Replace('database_name = "pdffun-staging-only"', "database_name = `"$DatabaseName`"")
+    $config = $config.Replace('00000000-0000-0000-0000-000000000000', $DatabaseId)
 
     $required = @(
         'main = "password-staging-worker.mjs"',
@@ -70,8 +75,9 @@ try {
     foreach ($line in $required) {
         if ($line -cnotin $lines) { throw "The staging config is missing $line." }
     }
-    if ($config -match '(?m)^\s*(routes?|custom_domain|STAGING_GATE_SHA256|GOOGLE_CLIENT_SECRET|ADMIN_GOOGLE_SUBJECTS)\s*=' -or
-        $config -match 'workers_dev = true|preview_urls = true|\.example\.invalid|placeholder') {
+    $settings = ($lines | Where-Object { $_ -notmatch '^\s*#' }) -join "`n"
+    if ($settings -match '(?m)^\s*(routes?|custom_domain|STAGING_GATE_SHA256|GOOGLE_CLIENT_SECRET|ADMIN_GOOGLE_SUBJECTS)\s*=' -or
+        $settings -match 'workers_dev = true|preview_urls = true|\.example\.invalid|placeholder') {
         throw 'The staging configuration contains an unexpected route, placeholder, or secret binding.'
     }
 
