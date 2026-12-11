@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { build } from "esbuild";
+
+const MiB = 1024 * 1024;
+
+execFileSync(process.execPath, ["scripts/build.mjs", "--private", "--identity"], {
+  stdio: "inherit",
+  env: { ...process.env, ADSENSE_PUBLISHER_ID: "pub-0000000000000000" },
+});
+
+const assets = (await readdir("dist", { recursive: true, withFileTypes: true }))
+  .filter(entry => entry.isFile());
+assert.ok(assets.length > 0 && assets.length <= 20_000, "Free-plan static asset count");
+assert.equal(await readFile("dist/robots.txt", "utf8"), "User-agent: *\nDisallow: /\n");
+assert.match(await readFile("dist/index.html", "utf8"), /name="robots" content="noindex,nofollow"/);
+for (const filename of ["ads.txt", "sitemap.xml"]) {
+  await assert.rejects(stat(join("dist", filename)), { code: "ENOENT" });
+}
+
+const catalog = JSON.parse(await readFile("dist/usage-catalog.json", "utf8"));
+assert.equal(new Map(catalog).size, 101);
+const sizes = await Promise.all(assets.map(async entry => ({
+  name: entry.name,
+  bytes: (await stat(join(entry.parentPath, entry.name))).size,
+})));
+const largest = sizes.reduce((max, entry) => entry.bytes > max.bytes ? entry : max);
+assert.ok(largest.bytes <= 25 * MiB, `Free-plan static asset size for ${largest.name}`);
+
+const result = await build({
+  entryPoints: ["server/worker.mjs"],
+  write: false,
+  platform: "browser",
+  format: "esm",
+  bundle: true,
+  legalComments: "inline",
+});
+assert.equal(result.outputFiles.length, 1);
+const bundle = result.outputFiles[0].contents;
+const compressed = gzipSync(bundle).length;
+assert.ok(compressed <= 3 * MiB, "Free-plan Worker compressed bundle size");
+const { default: worker } = await import("data:text/javascript;base64," + Buffer.from(bundle).toString("base64"));
+
+const origin = "https://staging.example.invalid";
+const env = {
+  PUBLIC_ORIGIN: origin,
+  DB: {},
+  GOOGLE_CLIENT_ID: "fixture-client",
+  GOOGLE_CLIENT_SECRET: "fixture-secret",
+};
+const request = path => worker.fetch(new Request(origin + path), env);
+const usage = await request("/api/usage");
+assert.equal(usage.status, 200);
+assert.deepEqual(await usage.json(), { enabled: false });
+assert.equal(usage.headers.get("Cache-Control"), "no-store");
+const admin = await request("/admin");
+assert.equal(admin.status, 401);
+assert.match(await admin.text(), /Sign in required/);
+
+console.log(JSON.stringify({
+  assets: assets.length,
+  largestAsset: largest,
+  workerGzipBytes: compressed,
+  migrationFiles: (await readdir("server/migrations")).filter(file => file.endsWith(".sql")).sort(),
+}));
+console.log("Private Worker build checks passed without network requests, credentials, or deployment.");
