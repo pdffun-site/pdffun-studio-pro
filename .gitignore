@@ -4,3 +4,6 @@ test-results/
 playwright-report/
 
 .sites-preview/
+
+server/wrangler.cardfree.local.toml
+server/wrangler.cardfree.staging.toml
