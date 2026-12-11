@@ -152,3 +152,28 @@ test("Google exchange rejection records only an allowlisted reason", async t => 
   const result = await env.DB.prepare("SELECT COUNT(*) AS total FROM users").bind().first();
   assert.equal(result.total, 0);
 });
+
+test("the default OAuth transport preserves the Workers fetch receiver", async t => {
+  const env = environment();
+  const diagnostics = [];
+  let received = false;
+  t.mock.method(console, "info", entry => diagnostics.push(JSON.parse(entry)));
+  t.mock.method(globalThis, "fetch", function (url, options) {
+    assert.equal(this, globalThis);
+    assert.equal(url, "https://oauth2.googleapis.com/token");
+    assert.equal(options.body.get("grant_type"), "authorization_code");
+    received = true;
+    return Promise.resolve(Response.json({ error: "invalid_grant" }, { status: 400 }));
+  });
+  const worker = createWorker();
+  const start = await send(worker, env, "/auth/google");
+  const state = new URL(start.headers.get("Location")).searchParams.get("state");
+  const result = await send(worker, env, `/auth/callback?state=${state}&code=fixture-code`, {
+    headers: { cookie: cookiePart(start.headers.get("Set-Cookie")) },
+  });
+  assert.equal(result.headers.get("Location"), "/studio?login=failed");
+  assert.equal(received, true);
+  assert.deepEqual(diagnostics, [
+    { event: "pdffun_google_oauth", stage: "token_exchange_rejected", status: 400, reason: "invalid_grant" },
+  ]);
+});

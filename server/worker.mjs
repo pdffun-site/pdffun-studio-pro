@@ -124,8 +124,13 @@ async function finishLogin(request, url, env, exchange, verify) {
       }),
       redirect: "error",
     });
-  } catch {
-    return fail("token_exchange_connection_failed");
+  } catch (error) {
+    const message = typeof error?.message === "string" ? error.message : "";
+    const reason = /illegal invocation|incorrect this reference|requires that 'this'/i.test(message) ? "fetch_receiver" :
+      /certificate|tls|ssl/i.test(message) ? "tls" :
+      /timed? out|timeout/i.test(message) ? "timeout" :
+      /disallowed|not allowed|blocked/i.test(message) ? "outbound_policy" : "other";
+    return fail("token_exchange_connection_failed", { reason });
   }
 
   let data;
@@ -223,7 +228,11 @@ async function updateAccess(request, env, admin, allowedAdmins) {
   return redirect("/admin");
 }
 
-export function createWorker({ exchange = fetch, verify = verifyGoogle } = {}) {
+// Workers' native fetch depends on its global receiver. Keep the lookup inside
+// a wrapper so the OAuth handler can inject a transport without detaching fetch.
+const exchangeWithGoogle = (url, init) => globalThis.fetch(url, init);
+
+export function createWorker({ exchange = exchangeWithGoogle, verify = verifyGoogle } = {}) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
