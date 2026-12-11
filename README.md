@@ -24,6 +24,14 @@ The static preview runs without identity services. In a configured Cloudflare Wo
 
 For an authorized development setup, use `server/wrangler.example.toml`, initialize a development D1 database with `server/migrations/0001_identity.sql`, and configure the development HTTPS origin and Google OAuth **web** client. The Google OAuth redirect URI is the Worker origin plus `/auth/callback`. Set `GOOGLE_CLIENT_SECRET` as a Worker secret. Add verified Google subject IDs to `ADMIN_GOOGLE_SUBJECTS` to grant administrator access. Run `npm run test:identity` for Chromium coverage of account creation, repeat sign-in, sign-out and Super Admin controls. It uses the built identity UI, the app’s Worker and signed test tokens against local SQLite. Google’s live consent flow and the deployed database need separate private-preview validation.
 
+### Owner-only Sites Worker preview
+
+The private Sites package is built with `node scripts/build-sites-preview.mjs <preview-site-project-id>`. The package is generated in `.sites-preview/` and declares a D1 binding named `DB`.
+
+In the **private preview Site** environment variables, set `PUBLIC_ORIGIN` to its exact HTTPS origin, `GOOGLE_CLIENT_ID` to a development web OAuth client ID and `GOOGLE_CLIENT_SECRET` as a secret. In Google Cloud, register the preview origin plus `/auth/callback` as an authorized redirect URI. If the consent screen is in testing mode, add only the intended test Google accounts.
+
+After the intended test admin signs in, open `/api/me` in that same signed-in browser to retrieve their Google `subject`. Set `ADMIN_GOOGLE_SUBJECTS` to that subject in the private Site settings and redeploy the private version for the setting to take effect. Use a separate regular test account to check the access boundary.
+
 ## Advertising configuration
 
 A public build can generate `ads.txt` by setting `ADSENSE_PUBLISHER_ID` to the publisher ID supplied by Google. The app loads no advertising scripts. Publisher verification, consent settings and live ad integration are separate from the development preview.

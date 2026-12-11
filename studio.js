@@ -70,9 +70,13 @@
     if (!account || !document.querySelector('meta[name="pdffun-identity"]')) return;
     const status = document.getElementById("studioAuthStatus");
     try {
-      const config = await fetch("/api/auth-config", { cache: "no-store" });
-      if (!config.ok || !(await config.json()).google) return;
       account.hidden = false;
+      const config = await fetch("/api/auth-config", { cache: "no-store" });
+      if (!config.ok) throw Error("Account configuration unavailable");
+      if (!(await config.json()).google) {
+        status.textContent = "Google sign-in is awaiting private preview configuration.";
+        return;
+      }
       const response = await fetch("/api/me", { cache: "no-store" });
       if (response.status === 401) {
         const failed = new URLSearchParams(location.search).get("login") === "failed";
