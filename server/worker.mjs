@@ -1,3 +1,4 @@
+import { accessPage, adminDashboard } from "./admin.mjs";
 import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 
 // Keep the native receiver for both the token POST and Google's signing keys.
@@ -18,7 +19,6 @@ const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 const digest = async text => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
 const cookie = (name, value, maxAge) =>
   `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
-const escapeHTML = text => String(text).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 const oauthToken = /^[A-Za-z0-9_-]{43}$/;
 
 function parseCookie(request, name) {
@@ -194,20 +194,8 @@ export async function verifyGoogle(token, audience, nonce, keys = googleKeys) {
   return payload;
 }
 
-async function adminPanel(env) {
-  const [totals, latest] = await Promise.all([
-    env.DB.prepare(`
-      SELECT (SELECT COUNT(*) FROM users) AS accounts,
-             (SELECT COUNT(*) FROM users WHERE disabled = 1) AS disabled,
-             (SELECT COUNT(*) FROM sessions WHERE expires_at > ?) AS sessions
-    `).bind(seconds()).first(),
-    env.DB.prepare("SELECT action, target, created_at FROM admin_events ORDER BY id DESC LIMIT 20").all(),
-  ]);
-  const rows = latest.results.map(event =>
-    `<li>${escapeHTML(event.action)} · ${escapeHTML(event.target)} · ${new Date(event.created_at * 1000).toISOString()}</li>`);
-  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Super Admin | PDFFun</title><link rel="stylesheet" href="/v6.css"><link rel="stylesheet" href="/hybrid.css"></head><body class="premium-inner"><main><a href="/studio">My workspace</a><h1>Super Admin</h1><dl><dt>Registered accounts</dt><dd>${totals.accounts}</dd><dt>Disabled accounts</dt><dd>${totals.disabled}</dd><dt>Active sessions</dt><dd>${totals.sessions}</dd></dl><h2>Account access</h2><form method="post" action="/api/admin/access"><label>Google account subject <input name="subject" required maxlength="255"></label><br><button type="submit" name="action" value="disable">Disable account</button> <button type="submit" name="action" value="enable">Enable account</button></form><h2>Recent admin actions</h2><ul>${rows.join("") || "<li>No recent actions</li>"}</ul></main></body></html>`;
-  // Same-origin form navigation needs an Origin header for the admin CSRF check.
-  return new Response(body, { headers: {
+function adminHTML(body, status = 200) {
+  return new Response(body, { status, headers: {
     ...headers, "Referrer-Policy": "same-origin", "Content-Type": "text/html; charset=utf-8",
   } });
 }
@@ -220,12 +208,22 @@ async function updateAccess(request, env, admin, allowedAdmins) {
   const form = await request.formData();
   const target = form.get("subject");
   const action = form.get("action");
-  if (typeof target !== "string" || !target || target.length > 255 || !["enable", "disable"].includes(action)) {
+  if (typeof target !== "string" || !target || target.length > 255 || !["enable", "disable", "revoke"].includes(action)) {
     return json({ error: "Invalid account or action" }, 400);
   }
   if (allowedAdmins.has(target)) return json({ error: "Administrator access is managed in server settings" }, 409);
-  const disabled = Number(action === "disable");
   const now = seconds();
+  if (action === "revoke") {
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO admin_events(actor, target, action, created_at)
+        SELECT ?, subject, 'revoke', ? FROM users WHERE subject = ?
+          AND EXISTS (SELECT 1 FROM sessions WHERE subject = users.subject AND expires_at > ?)`)
+        .bind(admin.subject, now, target, now),
+      env.DB.prepare("DELETE FROM sessions WHERE subject = ?").bind(target),
+    ]);
+    return redirect("/admin");
+  }
+  const disabled = Number(action === "disable");
   const changes = [
     env.DB.prepare(`INSERT INTO admin_events(actor, target, action, created_at)
       SELECT ?, subject, ?, ? FROM users WHERE subject = ? AND disabled != ?`).bind(admin.subject, action, now, target, disabled),
@@ -261,9 +259,10 @@ export function createWorker({ exchange = workerFetch, verify = verifyGoogle } =
         return user ? json({ email: user.email, name: user.display_name, subject: user.subject, isAdmin }) : json({ error: "Sign in required" }, 401);
       }
       if (path === "/admin" || path.startsWith("/api/admin/")) {
-        if (!user) return json({ error: "Sign in required" }, 401);
-        if (!isAdmin) return json({ error: "Administrator access required" }, 403);
-        if (path === "/admin" && method === "GET") return adminPanel(env);
+        const adminPage = path === "/admin" && method === "GET";
+        if (!user) return adminPage ? adminHTML(accessPage(401), 401) : json({ error: "Sign in required" }, 401);
+        if (!isAdmin) return adminPage ? adminHTML(accessPage(403), 403) : json({ error: "Administrator access required" }, 403);
+        if (adminPage) return adminHTML(await adminDashboard(env.DB, allowedAdmins, url, seconds()));
         if (path === "/api/admin/access" && method === "POST") return updateAccess(request, env, user, allowedAdmins);
       }
       return json({ error: "Not found" }, 404);

@@ -142,6 +142,7 @@ test("first sign-in registers one account and repeat sign-in reuses it", async (
   await expect(page.locator("#studioAdmin")).toBeHidden();
   const rejected = await page.goto(sandbox.origin + "/admin");
   expect(rejected.status()).toBe(403);
+  await expect(page.getByRole("heading", { name: "Administrator access required" })).toBeVisible();
   await page.goto(sandbox.origin + "/studio");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: /Continue with Google/ })).toBeVisible();
@@ -154,18 +155,20 @@ test("first sign-in registers one account and repeat sign-in reuses it", async (
 test("Super Admin disables and reenables a member and records both actions", async ({ page, sandbox }) => {
   const unauthorized = await page.goto(sandbox.origin + "/admin");
   expect(unauthorized.status()).toBe(401);
+  await expect(page.getByRole("heading", { name: "Sign in required" })).toBeVisible();
   await sandbox.login(page, user);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: /Continue with Google/ })).toBeVisible();
   await sandbox.login(page, admin);
   await page.getByRole("link", { name: "Super Admin" }).click();
   await expect(page.getByRole("heading", { name: "Super Admin" })).toBeVisible();
-  await page.getByLabel("Google account subject").fill(user.subject);
+  await page.getByRole("searchbox").fill("member@example");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByRole("row", { name: /Admin Example/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Disable account" }).click();
-  await expect(page.getByText(`disable · ${user.subject}`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`disable · ${user.email}`, { exact: false })).toBeVisible();
   expect((await sandbox.row("SELECT disabled FROM users WHERE subject = 'account-123'")).disabled).toBe(1);
-  await page.getByLabel("Google account subject").fill(user.subject);
   await page.getByRole("button", { name: "Enable account" }).click();
-  await expect(page.getByText(`enable · ${user.subject}`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`enable · ${user.email}`, { exact: false })).toBeVisible();
   expect((await sandbox.row("SELECT disabled FROM users WHERE subject = 'account-123'")).disabled).toBe(0);
 });

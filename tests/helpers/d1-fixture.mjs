@@ -12,6 +12,7 @@ export function createTestDatabase() {
         bind(...args) {
           const statement = sql.prepare(query);
           return {
+            all: async () => ({ results: statement.all(...args) }),
             first: async () => statement.get(...args),
             run: async () => ({ meta: statement.run(...args) }),
           };

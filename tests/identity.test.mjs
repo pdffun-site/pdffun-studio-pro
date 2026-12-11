@@ -106,7 +106,7 @@ test("admin requires a current session, a server allowlisted subject and same-or
   const admin = await send(google.worker, env, "/admin", { headers: { cookie: adminCookie } });
   assert.equal(admin.status, 200);
   assert.equal(admin.headers.get("Cache-Control"), "no-store");
-  assert.match(await admin.text(), /disable · account-123/);
+  assert.match(await admin.text(), /disable · user@example.test/);
 });
 
 test("logout deletes the stored session and revokes Super Admin access", async () => {
@@ -123,6 +123,31 @@ test("logout deletes the stored session and revokes Super Admin access", async (
   assert.equal(await sessionCount(), 0);
   assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie } })).status, 401);
   assert.equal((await send(google.worker, env, "/admin", { headers: { cookie } })).status, 401);
+});
+
+test("admin session revocation is audited, idempotent, and restricted to non-admin targets", async () => {
+  const env = environment();
+  const google = fakeGoogle();
+  const userCookie = await signIn(google, env);
+  google.scope.subject = "admin-123";
+  const adminCookie = await signIn(google, env);
+  const api = (cookie, subject = "account-123") => send(google.worker, env, "/api/admin/access", {
+    method: "POST", headers: { origin: base, ...(cookie ? { cookie } : {}) },
+    body: new URLSearchParams({ subject, action: "revoke" }),
+  });
+  const signedOut = await api();
+  assert.equal(signedOut.status, 401);
+  assert.deepEqual(await signedOut.json(), { error: "Sign in required" });
+  const regular = await api(userCookie);
+  assert.equal(regular.status, 403);
+  assert.deepEqual(await regular.json(), { error: "Administrator access required" });
+  assert.equal((await api(adminCookie, "admin-123")).status, 409);
+  assert.equal((await api(adminCookie)).status, 303);
+  assert.equal((await api(adminCookie)).status, 303);
+  assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie: userCookie } })).status, 401);
+  assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie: adminCookie } })).status, 200);
+  const audit = await env.DB.prepare("SELECT action, target FROM admin_events").all();
+  assert.deepEqual(audit.results.map(row => [row.action, row.target]), [["revoke", "account-123"]]);
 });
 
 test("Google exchange rejection records only an allowlisted reason", async t => {
