@@ -24,11 +24,19 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: node scripts/check-private-worker-build.mjs
+      - name: Select a Chromium browser
+        run: |
+          browser="$(command -v google-chrome || command -v chromium || true)"
+          if [ -n "$browser" ]; then
+            printf 'PDFFUN_CHROMIUM=%s\n' "$browser" >> "$GITHUB_ENV"
+            "$browser" --version
+          else
+            npx playwright install --with-deps chromium
+          fi
       - run: npm run test:browser
       - run: npm run test:identity
-      - run: node scripts/check-private-worker-build.mjs
 
   dependency-audit:
     if: github.ref == 'refs/heads/development/v6-ultimate'
