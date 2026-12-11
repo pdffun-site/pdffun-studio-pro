@@ -7,13 +7,13 @@
 - [x] Implement Super Admin account controls, styled browser access pages, and opt-in guest and member analytics. Local Worker and Chromium checks passed.
 - [x] Generate public SEO metadata and a sitemap for 109 indexable routes. Build checks confirmed publisher-ID validation and omission of ads.txt and the sitemap from private packages.
 - [x] Verify offline PDF output and navigation cache handling in Chromium.
-- [x] Add development-only GitHub Actions for regression and dependency auditing. Check the run result separately.
+- [x] Verify the development-only [GitHub Actions run](https://github.com/pdffun-site/pdffun-studio-pro/actions/runs/48852541965) on `991b361`. It passed 18 Node checks, 116 Chromium tool and site checks, and four Chromium identity and analytics checks. This includes 101 tool outputs and two new mobile RTL checks.
 - [ ] Complete production performance and Core Web Vitals verification.
 - [x] Add right-to-left rendering and 53 shared interface translations for Arabic and Urdu, plus localized names for eight common tools.
 - [ ] Complete 20+ languages, including the remaining Arabic and Urdu tool names, descriptions, tool-specific controls, help and legal pages.
 - [ ] Build and install-test an Android APK with Android SDK tooling.
-- [x] Run the production-dependency advisory audit at moderate severity or higher. GitHub Actions passed this check on the development branch.
-- [ ] Review development dependency advisories and repeat the audit before release.
+- [x] Audit production and development dependencies. GitHub Actions ran npm audit and reported zero vulnerabilities for this lockfile.
+- [ ] Repeat the advisory audit before release.
 - [ ] Verify public indexing and live AdSense readiness with the intended hosting and publisher settings.
 
 ## Private rollout
