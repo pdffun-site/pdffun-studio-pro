@@ -1,0 +1,62 @@
+# Private Cloudflare staging with GitHub Actions
+
+Status on 2026-12-11. This is a deployment design. No resources, credentials, routes, or databases were created or changed.
+
+## Recommended architecture
+
+Use a separate Cloudflare account on the Free plan if available. Otherwise use a dedicated staging Worker, staging hostname, and empty staging D1 database, with account-wide credential scope reviewed explicitly. The existing Sites Worker on revision 10 and production remain separate. Standard Cloudflare Workers supports deployment from GitHub Actions through Wrangler. This path uses Cloudflare's Workers API and a GitHub-hosted runner, so it does not depend on the managed Sites Git remote or the Cloud executor.
+
+Use an existing Cloudflare-managed zone with a dedicated hostname approved for this purpose. Set up Cloudflare Access before attaching the staging Worker. Disable `workers_dev` and `preview_urls` explicitly. The one allowed route is the approved staging custom hostname. Every document, asset, API and OAuth path must be behind the same Access policy. Do not attach a route to an existing production hostname or switch nameservers for this task.
+
+Use a deny-by-default Access application with an explicit operator allowlist and a short session duration. Use an Access service token only for approved automated smoke checks. Verify that signed-out requests to the root, a static asset, `/admin`, `/api/me`, and `/auth/callback` cannot reach the app. Add Worker-level Access JWT validation for the expected issuer and audience before publicly addressable deployment as defense in depth. Cloudflare Access at the staging perimeter and PDFFun Google sign-in are separate checks. Test an ordinary app member against the Super Admin boundary as well as the authorized admin flow.
+
+[Cloudflare Workers CI guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) · [Worker routes](https://developers.cloudflare.com/workers/configuration/routing/) · [Access applications](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) · [Access JWT validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
+
+## Credentials and bindings
+
+| Item | Scope and storage |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Staging account only. Grant the minimum Workers Scripts write scope for deploy. Keep it in approved GitHub environment secrets. Set a short lifetime where available. |
+| `CLOUDFLARE_ACCOUNT_ID`, staging Worker name, hostname and database ID | Non-secret deployment identifiers. Compare all of them to an explicit staging allowlist before the deployment job. |
+| D1 migration credential | Separate staging-scoped token with D1 write for the approved migration job. Use D1 read-only access for schema inspection when supported. Never pass migration credentials to the build or regression job. |
+| Cloudflare Access policy and route permissions | Configure once using an authorized operator account. CI does not need Access policy administration. Confirm the exact route or zone permissions required by the chosen Wrangler operation before assigning a token. |
+| `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | Create a separate Google web OAuth client for staging. Register exactly `https://<approved-staging-host>/auth/callback`. Store the secret directly in the staging Worker. |
+| `ADMIN_GOOGLE_SUBJECTS` | Staging Worker secret containing only explicitly authorized Google subjects. |
+| `PUBLIC_ORIGIN` | Exact approved staging HTTPS origin, without a trailing slash. |
+| `DB` and `ASSETS` | Bind the fresh staging D1 database and private-build static asset directory. Route `/auth/*`, `/api/*`, and `/admin` through the Worker before serving assets. |
+| `USAGE_ANALYTICS_ENABLED` | Start at `false`. Enable only after the separate migration check and approval. |
+| Access smoke credentials | Separate GitHub environment secrets with narrowly scoped Access service-auth rules. Exclude them from browser traces, logs, and public workflow artifacts. |
+
+Build using Node 24, the checked-in lockfile, and a pinned Wrangler version. Use the private identity build and explicitly omit any advertising configuration. Never place secrets in Wrangler configuration, Git, public Actions artifacts, shell arguments, or test reports. Use a pre-approved configuration template with placeholder IDs in source and inject actual staging identifiers only in the protected job.
+
+## GitHub approval boundary
+
+Use a manually initiated, single-concurrency deployment job from trusted deployment code with protected environment approval. The job should take the full tested commit SHA, verify it is on `development/v6-ultimate`, and require a successful regression and audit for the same commit before accessing credentials. Use `contents: read` for checkout and avoid pull-request or fork-triggered deployment.
+
+GitHub requires a `workflow_dispatch` workflow to exist on its repository's default branch. PDFFun's `main` is protected by the owner's instruction. The clean option is an owner-approved, separate operations repository with a manual workflow on its own default branch. It may check out the exact public PDFFun development SHA with no write access to that repository. Confirm that the chosen GitHub plan and repository visibility support the needed protected environment approval. If required reviewers or secret protections are unavailable, keep the deploy credential outside Actions and use an authorized operator-controlled Wrangler deployment instead. This document neither adds a deployment workflow nor grants deployment authority.
+
+[GitHub manual workflow requirements](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub deployment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+
+## D1 and rollout, after explicit approval
+
+1. Record the approved commit, staging resource IDs, Access policy and known-good staging version. Leave Sites revision 10 as-is. Confirm Access is active for the dedicated hostname and external unauthenticated requests receive the Access gate before adding app routes.
+2. Prepare an empty staging-only D1 database. Run the ordered migrations `0001_identity.sql` and `0002_usage.sql` against the explicit staging database binding after approval. Use Wrangler's remote migration commands with an explicitly selected staging configuration and target. A production database ID or a Sites database binding is a hard stop.
+3. Verify the migration history and query the expected identity tables, both usage tables, and the usage index. Confirm analytics reports disabled. Verify the app still reports disabled if either aggregate schema is unavailable. The migration is additive.
+4. Deploy the exact tested Worker and private assets to staging through Wrangler. Check unauthenticated edge denials first. Then use an authorized browser to exercise Google sign-in, administrator and regular-user access, logout, and D1 session cleanup. Keep analytics disabled during these checks.
+5. After confirming the schema on the deployed binding, obtain approval to enable analytics. Test one opted-in guest run, one signed-in run, opt-out, and the corresponding aggregate rows. Keep test data out of any production or Sites database.
+
+[Wrangler D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/) · [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+## Free-plan checks
+
+Cloudflare documents 100,000 Worker requests per day and 10 ms CPU per invocation on Workers Free. D1 Free documents 5 million rows read and 100,000 rows written per day, up to 5 GB total account storage and 500 MB per database. Access has a free tier for up to 50 users. Verify the account's current plan, remaining allowances, and the limits below before any setup. Use no paid add-ons or usage-based upgrades. A custom hostname requires an existing approved zone or a separately approved domain.
+
+Workers Static Assets on Free documents up to 20,000 files per version and 25 MiB per individual asset. Keep the Worker-first rules limited to the auth, API, and admin routes. Opt-in usage and the staging allowlist limit D1 writes. Monitor both D1 rows written and dashboard rows read during authorized tests. Private operations repositories may have GitHub Actions minute limits and feature restrictions that differ from the public PDFFun repo.
+
+[Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) · [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) · [Static asset limits](https://developers.cloudflare.com/workers/static-assets/platform/limits/) · [Access plans](https://www.cloudflare.com/plans/zero-trust-services/)
+
+## Rollback
+
+Record separate rollback targets for the existing Sites preview and the new staging Worker. On staging, first disable analytics if enabled. Restore the known-good staging Worker version with Wrangler rollback if its bindings still match. If the staging resources or bindings changed, redeploy the known-good commit with its recorded staging configuration. Verify Access, sign-in, Super Admin, logout, and disabled analytics again. A Worker rollback does not reverse D1 migrations. The old code can leave the additive usage tables in place. Do not drop or restore a database without separate approval. If the first-ever staging deployment fails, remove its staging route or keep the Access gate closed. Leave Sites revision 10 and production in place.
+
+[Cloudflare Worker rollback](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/)
