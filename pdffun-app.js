@@ -158,7 +158,7 @@
         </div>`,
     };
 
-    box.innerHTML = map[toolId] || window.PDFFunPrint.options[toolId] || window.PDFFunAdvanced.options[toolId] || window.PDFFunExtra?.options[toolId] || "";
+    box.innerHTML = map[toolId] || window.PDFFunWorkflows.options[toolId] || window.PDFFunPrint.options[toolId] || window.PDFFunAdvanced.options[toolId] || window.PDFFunExtra?.options[toolId] || "";
     box.hidden = !box.innerHTML;
 
   }
@@ -335,18 +335,21 @@
           ctx.font = "36px system-ui";
           ctx.fillText("PDFFun sample photo", 55, 216);
           sample = new File([dataUrlToUint8Array(canvas.toDataURL("image/jpeg"))], "sample.jpg", { type: "image/jpeg" });
-        } else if (tool.input === "text" || (tool.input === "any" && tool.id !== "attach-pdf-files")) {
+        } else if (tool.input === "text" || (tool.input === "any" && !["attach-pdf-files", "stamp-pdf-image"].includes(tool.id))) {
           sample = tool.id === "csv-to-pdf" ? new File(['Item,Count\n"Paper, white",12\n"Pencil ""Fine""",3'], "example.csv", { type: "text/csv" }) :
             new File(["PDFFun sample\nDesigned for local document workflows."], "sample.txt", { type: "text/plain" });
         } else {
           const form = ["flatten-pdf", "fill-pdf-form", "export-pdf-form-values", "reset-pdf-form"].includes(tool.id);
           let bytes = await createSampleMultiPagePdf(undefined, form);
-          if (["group-pdf-orientation", "split-pdf-bookmarks", "extract-pdf-attachments", "remove-blank-pdf-pages", "remove-pdf-links", "export-pdf-bookmarks"].includes(tool.id)) {
+          if (["group-pdf-orientation", "split-pdf-bookmarks", "extract-pdf-attachments", "remove-blank-pdf-pages", "split-pdf-blank-separators", "remove-pdf-links", "export-pdf-bookmarks"].includes(tool.id)) {
             bytes = await window.PDFFunAdvanced.sample(tool.id, bytes);
           }
+          if (tool.id === "image-only-pdf-pages") bytes = await window.PDFFunWorkflows.sampleWithImage(bytes);
           sample = new File([bytes], "sample.pdf", { type: "application/pdf" });
         }
-        const second = tool.id === "attach-pdf-files" ? new File(["PDFFun sample attachment"], "sample.txt", { type: "text/plain" }) :
+        const second = tool.id === "stamp-pdf-image" ? await window.PDFFunWorkflows.sampleImage() :
+          tool.id === "compare-pdf-visually" ? new File([await window.PDFFunWorkflows.sampleWithImage(await sample.arrayBuffer())], "revised.pdf", { type: "application/pdf" }) :
+          tool.id === "attach-pdf-files" ? new File(["PDFFun sample attachment"], "sample.txt", { type: "text/plain" }) :
           tool.multiple ? new File([sample], "second-" + sample.name, { type: sample.type }) : null;
         await acceptFiles(second ? [sample, second] : [sample], false);
       }
@@ -368,7 +371,7 @@
       throw Error("Select a PDF or explicitly load a sample first.");
     };
 
-    const extension = window.PDFFunPrint.handlers[toolId] || window.PDFFunAdvanced.handlers[toolId] || window.PDFFunExtra.handlers[toolId];
+    const extension = window.PDFFunWorkflows.handlers[toolId] || window.PDFFunPrint.handlers[toolId] || window.PDFFunAdvanced.handlers[toolId] || window.PDFFunExtra.handlers[toolId];
     if (extension) {
       return extension(toolId, { ensurePdf, value, parsePageSelection, pdfResult, textResult, renderToCanvas, files: state.uploadedFiles });
     }

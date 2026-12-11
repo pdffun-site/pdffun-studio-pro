@@ -98,6 +98,19 @@
     "csv-to-pdf": ["Convertir tabla CSV a PDF", "Convertir un tableau CSV en PDF"],
     "image-to-webp": ["Convertir JPG o PNG a WebP", "Convertir JPG ou PNG en WebP"],
     "photo-grid-pdf": ["Crear hoja de contactos fotográfica", "Créer une planche-contact photo"],
+    "compare-pdf-visually": ["Comparar páginas visualmente", "Comparer les pages visuellement"],
+    "stack-pdf-pages-image": ["Combinar páginas en una imagen PNG", "Assembler les pages en une image PNG"],
+    "split-pdf-spreads": ["Separar páginas dobles de PDF", "Scinder les doubles pages PDF"],
+    "find-pdf-text": ["Buscar texto y exportar coincidencias", "Rechercher du texte et exporter les résultats"],
+    "image-only-pdf-pages": ["Detectar páginas que necesitan OCR", "Repérer les pages à passer à l’OCR"],
+    "assemble-duplex-pdf": ["Ordenar escaneos PDF a doble cara", "Assembler des scans PDF recto verso"],
+    "split-pdf-blank-separators": ["Dividir PDF por separadores en blanco", "Diviser un PDF aux pages blanches"],
+    "stamp-pdf-image": ["Estampar una imagen en PDF", "Apposer une image sur chaque page PDF"],
+    "add-pdf-bookmarks": ["Definir marcadores de PDF", "Définir les signets PDF"],
+    "make-pdf-form": ["Crear un formulario PDF rellenable", "Créer un formulaire PDF remplissable"],
+    "calendar-pdf": ["Calendario mensual imprimible", "Calendrier mensuel imprimable"],
+    "address-labels-pdf": ["Hoja imprimible de etiquetas de dirección", "Planche d’étiquettes d’adresse imprimable"],
+    "highlight-pdf-text": ["Resaltar coincidencias en PDF", "Surligner le texte correspondant dans un PDF"],
   };
 
   const key = "pdffun-locale";

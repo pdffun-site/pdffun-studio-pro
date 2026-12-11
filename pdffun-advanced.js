@@ -244,7 +244,7 @@
     const { PDFDocument, PDFString } = window.PDFLib;
     const doc = await PDFDocument.load(original);
     if (id === "extract-pdf-attachments") await doc.attach(new TextEncoder().encode("PDFFun sample attachment"), "sample.txt");
-    if (id === "remove-blank-pdf-pages") doc.insertPage(1, [480, 620]);
+    if (id === "remove-blank-pdf-pages" || id === "split-pdf-blank-separators") doc.insertPage(1, [480, 620]);
     if (id === "remove-pdf-links") {
       const page = doc.getPage(0);
       const annotation = doc.context.obj({ Type: name("Annot"), Subtype: name("Link"), Rect: [35, 490, 180, 510],

@@ -58,7 +58,39 @@ for (const tool of tools) {
       };
       Object.assign(counts, { "expand-pdf-margins": 3, "pad-pdf-page-count": 4, "reset-pdf-form": 3,
         "overlay-pdf-letterhead": 3, "lined-paper-pdf": 1, "graph-paper-pdf": 1, "csv-to-pdf": 1, "photo-grid-pdf": 1 });
+      Object.assign(counts, { "split-pdf-spreads": 6, "assemble-duplex-pdf": 6, "stamp-pdf-image": 3, "add-pdf-bookmarks": 3,
+        "make-pdf-form": 1, "calendar-pdf": 1, "address-labels-pdf": 1, "highlight-pdf-text": 3 });
       if (counts[tool.id]) expect(doc.getPageCount()).toBe(counts[tool.id]);
+      if (tool.id === "split-pdf-spreads") expect(doc.getPage(0).getSize()).toEqual({ width: 240, height: 620 });
+      if (tool.id === "assemble-duplex-pdf") {
+        const pages = await page.evaluate(() => window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes));
+        expect(pages.map(page => page.text.match(/Sample page (\d)/)?.[1])).toEqual(["1", "3", "2", "2", "3", "1"]);
+      }
+      if (tool.id === "make-pdf-form") {
+        expect(doc.getForm().getFields().map(field => field.getName())).toEqual(["field_1", "field_2", "field_3"]);
+        expect(doc.getForm().getCheckBox("field_3").isChecked()).toBe(false);
+      }
+      if (tool.id === "calendar-pdf" || tool.id === "address-labels-pdf") {
+        const pages = await page.evaluate(() => window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes));
+        expect(pages[0].text).toContain(tool.id === "calendar-pdf" ? "December 2026" : "24 Maple Street");
+        expect(pages[0].text).toContain(tool.id === "calendar-pdf" ? "31" : "8 Oak Avenue");
+      }
+      if (tool.id === "add-pdf-bookmarks") {
+        const titles = await page.evaluate(() => window.PDFFun.withPdf(window.PDFFun.state.outputBytes, async pdf =>
+          (await pdf.getOutline()).map(bookmark => bookmark.title)));
+        expect(titles).toEqual(["Introduction", "Details"]);
+      }
+      if (tool.id === "stamp-pdf-image" || tool.id === "highlight-pdf-text") {
+        const output = await page.evaluate(id => window.PDFFun.withPdf(window.PDFFun.state.outputBytes, async pdf => {
+          const first = await pdf.getPage(1);
+          const { fnArray } = await first.getOperatorList();
+          const content = await first.getTextContent();
+          const operation = id === "stamp-pdf-image" ? window.pdfjsLib.OPS.paintImageXObject : window.pdfjsLib.OPS.constructPath;
+          return { hasOperation: fnArray.includes(operation), text: content.items.map(item => item.str).join(" ") };
+        }), tool.id);
+        expect(output.hasOperation).toBe(true);
+        expect(output.text).toContain("Sample page 1");
+      }
       if (tool.id === "expand-pdf-margins") expect(doc.getPage(0).getSize()).toEqual({ width: 528, height: 668 });
       if (tool.id === "pad-pdf-page-count") {
         expect(doc.getPage(3).getSize()).toEqual(doc.getPage(2).getSize());
@@ -120,7 +152,15 @@ for (const tool of tools) {
       if (tool.id === "compress-target") expect(bytes.length).toBeLessThanOrEqual(200 * 1024);
     } else if (name.endsWith(".pptx") || name.endsWith(".zip")) {
       const zip = await JSZip.loadAsync(bytes);
+      if (tool.id === "compare-pdf-visually") {
+        const report = await zip.file("summary.csv").async("string");
+        expect(report).toMatch(/1,changed,[1-9]\d*/);
+        expect(report).toContain("2,unchanged,0");
+        expect(report).toContain("4,added,");
+        expect((await zip.file("diff-page-1.png").async("nodebuffer")).subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      }
       const expectedArchives = {
+        "split-pdf-blank-separators": { "section-1.pdf": 1, "section-2.pdf": 2 },
         "group-pdf-orientation": { "portrait.pdf": 2, "landscape.pdf": 1 },
         "split-pdf-batches": { "pages-1-2.pdf": 2, "pages-3-3.pdf": 1 },
         "split-pdf-bookmarks": { "section-1.pdf": 1, "section-2.pdf": 2 },
@@ -150,6 +190,10 @@ for (const tool of tools) {
       }
     } else if (name.endsWith(".png")) {
       expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      if (tool.id === "stack-pdf-pages-image") {
+        expect(bytes.readUInt32BE(16)).toBe(720);
+        expect(bytes.readUInt32BE(20)).toBeGreaterThan(2790);
+      }
       if (tool.id === "pdf-contact-sheet") {
         expect(bytes.readUInt32BE(16)).toBe(660);
         expect(bytes.readUInt32BE(20)).toBe(260);
@@ -175,6 +219,7 @@ for (const tool of tools) {
       expect(bytes.toString()).toBe("page,destination");
     } else {
       const markers = {
+        "find-pdf-text": /"3","Sample page"/, "image-only-pdf-pages": /"4","no","1","yes"/,
         "pdf-metadata-report": /PDFFormatVersion:/, "pdf-form-report": /Fields: 0/,
         "pdf-safety-report": /Embedded attachments: 0/, "file-checksum": /^[a-f0-9]{64}  sample\.txt/m,
         "pdf-page-report": /1,480\.00,620\.00,0,portrait/, "compare-pdf-text": /Page 1: Unchanged/,
