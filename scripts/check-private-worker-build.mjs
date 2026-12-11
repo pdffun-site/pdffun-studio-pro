@@ -30,8 +30,20 @@ const sizes = await Promise.all(assets.map(async entry => ({
 const largest = sizes.reduce((max, entry) => entry.bytes > max.bytes ? entry : max);
 assert.ok(largest.bytes <= 25 * MiB, `Free-plan static asset size for ${largest.name}`);
 
+const config = await readFile("server/wrangler.staging.example.toml", "utf8");
+for (const required of [
+  'main = "staging-worker.mjs"',
+  "workers_dev = false",
+  "preview_urls = false",
+  "run_worker_first = true",
+  'USAGE_ANALYTICS_ENABLED = "false"',
+]) assert.ok(config.split("\n").includes(required), `Missing staging restriction: ${required}`);
+assert.doesNotMatch(config, /^\s*(routes?|custom_domain)\s*=/m);
+const migrations = (await readdir("server/migrations")).filter(file => file.endsWith(".sql")).sort();
+assert.deepEqual(migrations, ["0001_identity.sql", "0002_usage.sql"]);
+
 const result = await build({
-  entryPoints: ["server/worker.mjs"],
+  entryPoints: ["server/staging-worker.mjs"],
   write: false,
   platform: "browser",
   format: "esm",
@@ -42,16 +54,26 @@ assert.equal(result.outputFiles.length, 1);
 const bundle = result.outputFiles[0].contents;
 const compressed = gzipSync(bundle).length;
 assert.ok(compressed <= 3 * MiB, "Free-plan Worker compressed bundle size");
-const { default: worker } = await import("data:text/javascript;base64," + Buffer.from(bundle).toString("base64"));
+const { default: staging, createStagingWorker } = await import("data:text/javascript;base64," + Buffer.from(bundle).toString("base64"));
 
 const origin = "https://staging.example.invalid";
 const env = {
   PUBLIC_ORIGIN: origin,
   DB: {},
+  CF_ACCESS_ISSUER: "https://pdffun-fixture.cloudflareaccess.com",
+  CF_ACCESS_AUDIENCE: "a".repeat(64),
   GOOGLE_CLIENT_ID: "fixture-client",
   GOOGLE_CLIENT_SECRET: "fixture-secret",
 };
-const request = path => worker.fetch(new Request(origin + path), env);
+for (const path of ["/", "/logo.svg", "/api/usage", "/auth/callback", "/admin"]) {
+  assert.equal((await staging.fetch(new Request(origin + path), env)).status, 401);
+}
+// Inject only the verification function for the offline smoke test. The actual
+// signed-token checks are covered by tests/staging-access.test.mjs.
+const worker = createStagingWorker({ verify: async () => {} });
+const request = path => worker.fetch(new Request(origin + path, {
+  headers: { "Cf-Access-Jwt-Assertion": "fixture" },
+}), env);
 const usage = await request("/api/usage");
 assert.equal(usage.status, 200);
 assert.deepEqual(await usage.json(), { enabled: false });
@@ -64,6 +86,6 @@ console.log(JSON.stringify({
   assets: assets.length,
   largestAsset: largest,
   workerGzipBytes: compressed,
-  migrationFiles: (await readdir("server/migrations")).filter(file => file.endsWith(".sql")).sort(),
+  migrationFiles: migrations,
 }));
 console.log("Private Worker build checks passed without network requests, credentials, or deployment.");
