@@ -1,0 +1,25 @@
+# PDFFun V6 Ultimate development checklist
+
+## Code and verification
+
+- [x] Preserve the tested development build at [85d8b16](https://github.com/pdffun-site/pdffun-studio-pro/commit/85d8b1628f4deed0d58208130c22d947502b01d2). That run passed 18 Node checks, 114 Chromium tool and site checks, and four Chromium identity checks. All 101 tool outputs passed.
+- [x] Keep 101 tools free and registration optional. Document processing stays in the browser.
+- [x] Implement Super Admin account controls, styled browser access pages, and opt-in guest and member analytics. Local Worker and Chromium checks passed.
+- [x] Generate public SEO metadata and a sitemap for 109 indexable routes. Build checks confirmed publisher-ID validation and omission of ads.txt and the sitemap from private packages.
+- [x] Verify offline PDF output and navigation cache handling in Chromium.
+- [x] Add development-only GitHub Actions for regression and dependency auditing. Check the run result separately.
+- [ ] Complete production performance and Core Web Vitals verification.
+- [ ] Complete full localization for 20+ languages, including Arabic and Urdu with RTL. The workspace account and analytics controls currently support English, Spanish and French.
+- [ ] Build and install-test an Android APK with Android SDK tooling.
+- [ ] Complete the dependency advisory review and resolve any findings.
+- [ ] Verify public indexing and live AdSense readiness with the intended hosting and publisher settings.
+
+## Private rollout
+
+- [x] Verify active owner-only Worker, environment revision 10, and an archived rollback version. Previous live OAuth rotation, admin authorization and logout checks are recorded in the [security checklist](SECURITY-CHECKLIST.md).
+- [ ] Restore Sites Git source access. The previous retry returned 502. The current Cloud executor failed to initialize, so a fresh authenticated Git retry is pending.
+- [ ] Save an archive-backed private Site version from its matching pushed source. Preserve the current version and its environment bindings as the rollback target.
+- [ ] Apply and verify D1 migration 0002 before enabling analytics. Live D1 currently lists only users, sessions, login_requests and admin_events.
+- [ ] Verify private Google sign-in, Super Admin, sign-out, access protection, D1 cleanup, opt-in analytics and opt-out on the new version. Roll back to the archived version if those checks fail.
+
+Production and the main branch require explicit release approval.
