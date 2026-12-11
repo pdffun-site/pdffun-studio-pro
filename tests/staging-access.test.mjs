@@ -60,11 +60,13 @@ test("staging forwards a valid Access request without forwarding Access credenti
   const headers = {
     "Cf-Access-Jwt-Assertion": await assertion(),
     "Cf-Access-Authenticated-User-Email": "fixture@example.invalid",
-    Cookie: "pdffun=test",
+    "Cf-Access-Client-Secret": "fixture-service-secret",
+    Cookie: "pdffun=test; CF_Authorization=fixture-edge-token; CF_AppSession=fixture-session",
   };
   const response = await worker.fetch(new Request(origin + "/api/me", { headers }), env);
   assert.equal(response.status, 200);
   assert.equal(forwarded[0].headers.get("cf-access-jwt-assertion"), null);
   assert.equal(forwarded[0].headers.get("cf-access-authenticated-user-email"), null);
+  assert.equal(forwarded[0].headers.get("cf-access-client-secret"), null);
   assert.equal(forwarded[0].headers.get("cookie"), "pdffun=test");
 });
