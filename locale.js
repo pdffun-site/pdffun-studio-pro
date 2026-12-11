@@ -111,6 +111,20 @@
     "calendar-pdf": ["Calendario mensual imprimible", "Calendrier mensuel imprimable"],
     "address-labels-pdf": ["Hoja imprimible de etiquetas de dirección", "Planche d’étiquettes d’adresse imprimable"],
     "highlight-pdf-text": ["Resaltar coincidencias en PDF", "Surligner le texte correspondant dans un PDF"],
+    "pdf-to-docx-text": ["Texto PDF a Word", "Texte PDF vers Word"],
+    "docx-to-pdf-text": ["Texto de Word a PDF", "Texte Word vers PDF"],
+    "pdf-to-epub": ["Texto PDF a EPUB", "Texte PDF vers EPUB"],
+    "export-pdf-comments": ["Exportar comentarios PDF", "Exporter les commentaires PDF"],
+    "add-pdf-note": ["Añadir nota adhesiva a PDF", "Ajouter un pense-bête au PDF"],
+    "add-pdf-contents": ["Insertar índice interactivo en PDF", "Insérer un sommaire cliquable"],
+    "set-pdf-language": ["Definir idioma del documento PDF", "Définir la langue du document PDF"],
+    "pdf-accessibility-signals": ["Inspeccionar señales de accesibilidad", "Inspecter les indices d’accessibilité"],
+    "mirror-pdf-pages": ["Reflejar páginas PDF horizontalmente", "Retourner les pages PDF horizontalement"],
+    "extract-pdf-images": ["Extraer imágenes incrustadas de PDF", "Extraire les images intégrées du PDF"],
+    "searchable-pdf-ocr": ["Crear PDF escaneado con texto buscable", "Créer un PDF numérisé interrogeable"],
+    "remove-pdf-review-markup": ["Quitar anotaciones de revisión PDF", "Retirer les annotations de révision"],
+    "pdf-print-trim-marks": ["Añadir marcas de corte PDF", "Ajouter des traits de coupe PDF"],
+    "redact-pdf-rectangle": ["Censurar una zona rectangular PDF", "Caviarder un rectangle dans un PDF"],
   };
 
   const key = "pdffun-locale";

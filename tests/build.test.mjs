@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
 const repo = { window: {}, document: { addEventListener() {} } };
-for (const file of ["pdffun-engine.js", "pdffun-extra.js", "pdffun-advanced.js", "pdffun-print.js", "pdffun-workflows.js", "hybrid.js"]) {
+for (const file of ["pdffun-engine.js", "pdffun-extra.js", "pdffun-advanced.js", "pdffun-print.js", "pdffun-workflows.js", "pdffun-publishing.js", "hybrid.js"]) {
   runInNewContext(await readFile(file, "utf8"), repo);
 }
 const tools = repo.window.PDFFun.TOOLS;
@@ -12,13 +12,14 @@ const files = (await readdir("dist")).filter(file => file.endsWith(".html"));
 const htmlPages = await Promise.all(files.map(async path => [path, await readFile(`dist/${path}`, "utf8")]));
 
 test("every tool has a unique ID, route, an implementation and a dedicated vector icon", async () => {
+  assert.equal(tools.length, 101);
   assert.equal(new Set(tools.map(tool => tool.id)).size, tools.length);
   assert.equal(new Set(tools.map(tool => tool.name)).size, tools.length);
   const nativeHandlers = await readFile("pdffun-app.js", "utf8");
   const fallback = repo.window.hybridIcon("_unknown");
   for (const tool of tools) {
     assert.ok(await stat(`dist/tool-${tool.id}.html`));
-    assert.ok(repo.window.PDFFunWorkflows.handlers[tool.id] || repo.window.PDFFunPrint.handlers[tool.id] || repo.window.PDFFunAdvanced.handlers[tool.id] || repo.window.PDFFunExtra.handlers[tool.id] || nativeHandlers.includes(`case "${tool.id}"`));
+    assert.ok(repo.window.PDFFunPublishing.handlers[tool.id] || repo.window.PDFFunWorkflows.handlers[tool.id] || repo.window.PDFFunPrint.handlers[tool.id] || repo.window.PDFFunAdvanced.handlers[tool.id] || repo.window.PDFFunExtra.handlers[tool.id] || nativeHandlers.includes(`case "${tool.id}"`));
     assert.notEqual(repo.window.hybridIcon(tool.id), fallback, tool.id);
   }
 });

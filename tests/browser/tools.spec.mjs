@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument, StandardFonts, PDFDict, PDFName } from "pdf-lib";
 import JSZip from "jszip";
 import { runInNewContext } from "node:vm";
 
@@ -60,7 +60,60 @@ for (const tool of tools) {
         "overlay-pdf-letterhead": 3, "lined-paper-pdf": 1, "graph-paper-pdf": 1, "csv-to-pdf": 1, "photo-grid-pdf": 1 });
       Object.assign(counts, { "split-pdf-spreads": 6, "assemble-duplex-pdf": 6, "stamp-pdf-image": 3, "add-pdf-bookmarks": 3,
         "make-pdf-form": 1, "calendar-pdf": 1, "address-labels-pdf": 1, "highlight-pdf-text": 3 });
+      Object.assign(counts, { "docx-to-pdf-text": 1, "add-pdf-note": 3, "add-pdf-contents": 4, "set-pdf-language": 3,
+        "mirror-pdf-pages": 3, "searchable-pdf-ocr": 1, "remove-pdf-review-markup": 3, "pdf-print-trim-marks": 3,
+        "redact-pdf-rectangle": 3 });
       if (counts[tool.id]) expect(doc.getPageCount()).toBe(counts[tool.id]);
+      if (tool.id === "docx-to-pdf-text" || tool.id === "searchable-pdf-ocr" || tool.id === "redact-pdf-rectangle") {
+        const data = await page.evaluate(() => window.PDFFun.withPdf(window.PDFFun.state.outputBytes, async pdf => {
+          const first = await pdf.getPage(1);
+          const content = await first.getTextContent();
+          const { fnArray, argsArray } = await first.getOperatorList();
+          const invisible = fnArray.some((op, index) => op === window.pdfjsLib.OPS.setTextRenderingMode && argsArray[index][0] === 3);
+          const canvas = document.createElement("canvas");
+          const vp = first.getViewport({ scale: 1 });
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          await first.render({ canvas, viewport: vp }).promise;
+          const pixel = Array.from(canvas.getContext("2d").getImageData(50, 50, 1, 1).data);
+          return { text: content.items.map(item => item.str).join(" "), invisible, pixel };
+        }));
+        if (tool.id === "docx-to-pdf-text") expect(data.text).toContain("Second paragraph");
+        if (tool.id === "searchable-pdf-ocr") {
+          expect(data.text.replace(/\s+/g, " ")).toContain("LOCAL DOCUMENT OCR");
+          expect(data.invisible).toBe(true);
+        }
+        if (tool.id === "redact-pdf-rectangle") {
+          expect(data.text.trim()).toBe("");
+          expect(data.pixel).toEqual([0, 0, 0, 255]);
+        }
+      }
+      if (tool.id === "add-pdf-note" || tool.id === "remove-pdf-review-markup" || tool.id === "add-pdf-contents") {
+        const annotations = doc.getPage(0).node.Annots();
+        const actual = annotations.asArray().map(ref => doc.context.lookup(ref, PDFDict));
+        const type = annotation => annotation.get(PDFName.of("Subtype")).decodeText();
+        if (tool.id === "add-pdf-note") {
+          expect(actual.map(type)).toEqual(["Text"]);
+          expect(actual[0].get(PDFName.of("Contents")).decodeText()).toBe("Review this page.");
+        }
+        if (tool.id === "remove-pdf-review-markup") expect(actual.map(type)).toEqual(["Link"]);
+        if (tool.id === "add-pdf-contents") {
+          expect(actual.map(type)).toEqual(["Link", "Link"]);
+          expect(actual[0].get(PDFName.of("Dest")).get(0)).toBe(doc.getPage(1).ref);
+          expect(actual[1].get(PDFName.of("Dest")).get(0)).toBe(doc.getPage(2).ref);
+        }
+      }
+      if (tool.id === "set-pdf-language") expect(doc.catalog.get(PDFName.of("Lang")).decodeText()).toBe("en-US");
+      if (tool.id === "mirror-pdf-pages") {
+        expect(doc.getPage(0).getSize()).toEqual({ width: 480, height: 620 });
+        const text = await page.evaluate(() => window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes));
+        expect(text[0].text.trim()).toBe("");
+      }
+      if (tool.id === "pdf-print-trim-marks") {
+        const first = doc.getPage(0);
+        expect(first.getSize()).toEqual({ width: 516, height: 656 });
+        expect(first.getTrimBox()).toEqual({ x: 18, y: 18, width: 480, height: 620 });
+      }
       if (tool.id === "split-pdf-spreads") expect(doc.getPage(0).getSize()).toEqual({ width: 240, height: 620 });
       if (tool.id === "assemble-duplex-pdf") {
         const pages = await page.evaluate(() => window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes));
@@ -150,8 +203,25 @@ for (const tool of tools) {
         expect(first).toBe("");
       }
       if (tool.id === "compress-target") expect(bytes.length).toBeLessThanOrEqual(200 * 1024);
-    } else if (name.endsWith(".pptx") || name.endsWith(".zip")) {
+    } else if (name.endsWith(".pptx") || name.endsWith(".zip") || name.endsWith(".docx") || name.endsWith(".epub")) {
       const zip = await JSZip.loadAsync(bytes);
+      if (tool.id === "pdf-to-docx-text") {
+        expect(await zip.file("word/document.xml").async("string")).toContain("<w:t>Page 3</w:t>");
+        expect(await zip.file("word/document.xml").async("string")).toContain("Sample page 3");
+      }
+      if (tool.id === "pdf-to-epub") {
+        expect(Object.keys(zip.files)[0]).toBe("mimetype");
+        expect(await zip.file("mimetype").async("string")).toBe("application/epub+zip");
+        expect(await zip.file("EPUB/package.opf").async("string")).toContain('idref="page-3"');
+        expect(await zip.file("EPUB/page-3.xhtml").async("string")).toContain("Sample page 3");
+      }
+      if (tool.id === "extract-pdf-images") {
+        const keys = Object.keys(zip.files);
+        expect(keys).toEqual(["page-1-image-1.png"]);
+        const image = await zip.file(keys[0]).async("nodebuffer");
+        expect(image.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+        expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([900, 300]);
+      }
       if (tool.id === "compare-pdf-visually") {
         const report = await zip.file("summary.csv").async("string");
         expect(report).toMatch(/1,changed,[1-9]\d*/);
@@ -209,7 +279,13 @@ for (const tool of tools) {
       }
     } else if (name.endsWith(".json")) {
       const data = JSON.parse(bytes.toString());
-      if (tool.id === "export-pdf-bookmarks") expect(data.bookmarks).toEqual([{ title: "Sample chapter", depth: 0, page: 2 }]);
+      if (tool.id === "export-pdf-comments") {
+        expect(data.comments).toEqual([{ page: 1, type: "Text", author: "Reviewer", text: "Review sample note" }]);
+      } else if (tool.id === "pdf-accessibility-signals") {
+        expect(data.taggedCatalog).toBe(false);
+        expect(data.pages).toHaveLength(3);
+        expect(data.pages.every(page => page.selectableText)).toBe(true);
+      } else if (tool.id === "export-pdf-bookmarks") expect(data.bookmarks).toEqual([{ title: "Sample chapter", depth: 0, page: 2 }]);
       else if (tool.id === "export-pdf-form-values") expect(data.fields).toEqual([{ name: "sample-note", value: "Example form value" }]);
       else {
         expect(data.pageCount).toBe(3);

@@ -1,6 +1,6 @@
 # PDFFun Studio Pro
 
-PDFFun is a browser-based PDF workspace. Its tools process documents locally and use self-hosted open-source libraries. The site offers 87 tools, a local workspace for favorites and tool history, English/Spanish/French navigation and catalog names, and an installable web app. Individual descriptions, help pages and some tool settings remain in English.
+PDFFun is a browser-based PDF workspace. Its tools process documents locally and use self-hosted open-source libraries. The site offers 101 tools, a local workspace for favorites and tool history, English/Spanish/French navigation and catalog names, and an installable web app. Individual descriptions, help pages and some tool settings remain in English.
 
 ## Development
 

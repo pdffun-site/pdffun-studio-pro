@@ -1,10 +1,10 @@
-import { PDFDocument, StandardFonts, rgb, degrees, PDFName, PDFArray, PDFDict, PDFRef, PDFHexString, PDFString, PDFNumber } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, degrees, PDFName, PDFArray, PDFDict, PDFRef, PDFHexString, PDFString, PDFNumber, setTextRenderingMode, TextRenderingMode } from "pdf-lib";
 import JSZip from "jszip";
 import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
 
 Object.assign(window, {
-  PDFLib: { PDFDocument, StandardFonts, rgb, degrees, PDFName, PDFArray, PDFDict, PDFRef, PDFHexString, PDFString, PDFNumber },
+  PDFLib: { PDFDocument, StandardFonts, rgb, degrees, PDFName, PDFArray, PDFDict, PDFRef, PDFHexString, PDFString, PDFNumber, setTextRenderingMode, TextRenderingMode },
   JSZip,
   JsBarcode,
   QRCode,

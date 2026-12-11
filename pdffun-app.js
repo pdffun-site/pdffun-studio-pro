@@ -158,7 +158,7 @@
         </div>`,
     };
 
-    box.innerHTML = map[toolId] || window.PDFFunWorkflows.options[toolId] || window.PDFFunPrint.options[toolId] || window.PDFFunAdvanced.options[toolId] || window.PDFFunExtra?.options[toolId] || "";
+    box.innerHTML = map[toolId] || window.PDFFunPublishing.options[toolId] || window.PDFFunWorkflows.options[toolId] || window.PDFFunPrint.options[toolId] || window.PDFFunAdvanced.options[toolId] || window.PDFFunExtra?.options[toolId] || "";
     box.hidden = !box.innerHTML;
 
   }
@@ -279,6 +279,7 @@
       text: file => /\.(txt|csv)$/i.test(file.name) || file.type.startsWith("text/"),
       image: file => /\.(jpe?g|png)$/i.test(file.name) || ["image/png", "image/jpeg"].includes(file.type),
       any: () => true,
+      docx: file => /\.docx$/i.test(file.name) || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       pdf: isPdf,
     };
     if (!selected.every(accepts[tool.input || "pdf"])) throw Error(`Choose a supported file (${tool.accept}).`);
@@ -345,7 +346,9 @@
             bytes = await window.PDFFunAdvanced.sample(tool.id, bytes);
           }
           if (tool.id === "image-only-pdf-pages") bytes = await window.PDFFunWorkflows.sampleWithImage(bytes);
-          sample = new File([bytes], "sample.pdf", { type: "application/pdf" });
+          const publishing = await window.PDFFunPublishing.sample(tool.id, bytes);
+          sample = publishing ? new File([publishing.bytes], publishing.name, { type: publishing.type }) :
+            new File([bytes], "sample.pdf", { type: "application/pdf" });
         }
         const second = tool.id === "stamp-pdf-image" ? await window.PDFFunWorkflows.sampleImage() :
           tool.id === "compare-pdf-visually" ? new File([await window.PDFFunWorkflows.sampleWithImage(await sample.arrayBuffer())], "revised.pdf", { type: "application/pdf" }) :
@@ -361,6 +364,22 @@
     }
   };
 
+  async function createOcrWorker(language) {
+    const tesseract = await loadLibrary("/vendor/ocr/tesseract.min.js", "Tesseract");
+    const asset = path => new URL(`/vendor/ocr/${path}`, location.origin).href;
+    return tesseract.createWorker(language, 1, {
+      workerPath: asset("worker.min.js"),
+      corePath: asset("core"),
+      langPath: asset("lang"),
+      workerBlobURL: false,
+      logger(event) {
+        if (event.status === "recognizing text") {
+          byId("toolStatusText").textContent = `Recognizing text… ${Math.round(event.progress * 100)}%`;
+        }
+      },
+    });
+  }
+
   // Process tool options and downloaded output.
 
   async function processToolEngine(toolId) {
@@ -371,9 +390,9 @@
       throw Error("Select a PDF or explicitly load a sample first.");
     };
 
-    const extension = window.PDFFunWorkflows.handlers[toolId] || window.PDFFunPrint.handlers[toolId] || window.PDFFunAdvanced.handlers[toolId] || window.PDFFunExtra.handlers[toolId];
+    const extension = window.PDFFunPublishing.handlers[toolId] || window.PDFFunWorkflows.handlers[toolId] || window.PDFFunPrint.handlers[toolId] || window.PDFFunAdvanced.handlers[toolId] || window.PDFFunExtra.handlers[toolId];
     if (extension) {
-      return extension(toolId, { ensurePdf, value, parsePageSelection, pdfResult, textResult, renderToCanvas, files: state.uploadedFiles });
+      return extension(toolId, { ensurePdf, value, parsePageSelection, pdfResult, textResult, renderToCanvas, createOcrWorker, files: state.uploadedFiles });
     }
 
     switch (toolId) {
@@ -522,19 +541,7 @@
               if (!text) {
                 source = "OCR";
                 if (!worker) {
-                  const tesseract = await loadLibrary("/vendor/ocr/tesseract.min.js", "Tesseract");
-                  const asset = path => new URL(`/vendor/ocr/${path}`, location.origin).href;
-                  worker = await tesseract.createWorker(language, 1, {
-                    workerPath: asset("worker.min.js"),
-                    corePath: asset("core"),
-                    langPath: asset("lang"),
-                    workerBlobURL: false,
-                    logger(event) {
-                      if (event.status === "recognizing text") {
-                        byId("toolStatusText").textContent = `Recognizing text… ${Math.round(event.progress * 100)}%`;
-                      }
-                    },
-                  });
+                  worker = await createOcrWorker(language);
                 }
                 const canvas = await renderToCanvas(await pdf.getPage(page.pageNum), 2);
                 text = (await worker.recognize(canvas)).data.text.trim();
