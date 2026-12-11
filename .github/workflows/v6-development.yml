@@ -81,7 +81,7 @@ jobs:
         shell: pwsh
         run: |
           $baseline = Join-Path $env:RUNNER_TEMP 'pdffun-reviewed-baseline'
-          git worktree add --detach $baseline d66adbfc4ebb32d57425800a518135b4f023c40d
+          git -c core.autocrlf=false worktree add --detach $baseline d66adbfc4ebb32d57425800a518135b4f023c40d
           if ($LASTEXITCODE -ne 0) { throw 'Unable to check out the exact baseline.' }
           Push-Location $baseline
           try {
