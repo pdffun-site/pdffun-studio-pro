@@ -39,8 +39,23 @@ function redirect(location, ...cookies) {
 }
 
 function configured(env, origin) {
-  return !!(env.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.PUBLIC_ORIGIN === origin && origin.startsWith("https://"));
+  return !!(env.DB && googleClientId(env) && googleClientSecret(env) && env.PUBLIC_ORIGIN === origin && origin.startsWith("https://"));
 }
+
+const googleClientId = env => String(env.GOOGLE_CLIENT_ID || "").trim();
+const googleClientSecret = env => String(env.GOOGLE_CLIENT_SECRET || "").trim();
+
+const providerErrors = new Set([
+  "access_denied", "interaction_required", "invalid_client", "invalid_grant", "invalid_request",
+  "login_required", "redirect_uri_mismatch", "server_error", "temporarily_unavailable",
+  "unauthorized_client", "unsupported_grant_type",
+]);
+const jwtErrors = new Set([
+  "ERR_JWT_EXPIRED", "ERR_JWT_CLAIM_VALIDATION_FAILED", "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+  "ERR_JWKS_TIMEOUT", "ERR_JWKS_NO_MATCHING_KEY", "ERR_JWKS_MULTIPLE_MATCHING_KEYS", "ERR_JOSE_ALG_NOT_ALLOWED",
+]);
+const allowedProviderError = error => providerErrors.has(error) ? error : "other";
+const reportAuth = (stage, detail = {}) => console.info(JSON.stringify({ event: "pdffun_google_oauth", stage, ...detail }));
 
 function administrators(env) {
   return new Set((env.ADMIN_GOOGLE_SUBJECTS || "").split(",").map(subject => subject.trim()).filter(Boolean));
@@ -68,7 +83,7 @@ async function beginLogin(env) {
   ]);
   const next = new URL(authorizeURL);
   next.search = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.PUBLIC_ORIGIN + "/auth/callback",
+    client_id: googleClientId(env), redirect_uri: env.PUBLIC_ORIGIN + "/auth/callback",
     response_type: "code", scope: "openid email profile", state, nonce,
     code_challenge: await digest(verifier), code_challenge_method: "S256",
   }).toString();
@@ -76,31 +91,59 @@ async function beginLogin(env) {
 }
 
 async function finishLogin(request, url, env, exchange, verify) {
-  const fail = () => redirect("/studio?login=failed", cookie(loginCookie, "", 0));
+  const fail = (stage, detail) => {
+    reportAuth(stage, detail);
+    return redirect("/studio?login=failed", cookie(loginCookie, "", 0));
+  };
+  const providerError = url.searchParams.get("error");
+  if (providerError) return fail("authorization_rejected", { reason: allowedProviderError(providerError) });
   const state = parseCookie(request, loginCookie);
   const code = url.searchParams.get("code");
-  if (!state || url.searchParams.get("state") !== state || !code || code.length > 2048) return fail();
-  const row = await env.DB.prepare("DELETE FROM login_requests WHERE id = ? AND expires_at > ? RETURNING nonce, verifier")
-    .bind(await digest(state), seconds()).first();
-  if (!row) return fail();
+  if (!state) return fail("transaction_cookie_missing_or_invalid");
+  if (url.searchParams.getAll("state").length !== 1 || url.searchParams.get("state") !== state) return fail("state_mismatch");
+  if (url.searchParams.getAll("code").length !== 1 || !code || code.length > 2048) return fail("authorization_code_missing_or_invalid");
 
-  let profile;
+  let row;
   try {
-    const response = await exchange(tokenURL, {
+    row = await env.DB.prepare("DELETE FROM login_requests WHERE id = ? AND expires_at > ? RETURNING nonce, verifier")
+      .bind(await digest(state), seconds()).first();
+  } catch {
+    return fail("transaction_lookup_failed");
+  }
+  if (!row) return fail("transaction_expired_or_consumed");
+
+  let response;
+  try {
+    response = await exchange(tokenURL, {
       method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
       body: new URLSearchParams({
-        code, code_verifier: row.verifier, client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: env.PUBLIC_ORIGIN + "/auth/callback",
+        code, code_verifier: row.verifier, client_id: googleClientId(env),
+        client_secret: googleClientSecret(env), redirect_uri: env.PUBLIC_ORIGIN + "/auth/callback",
         grant_type: "authorization_code",
       }),
       redirect: "error",
     });
-    if (!response.ok) return fail();
-    const data = await response.json();
-    if (typeof data.id_token !== "string") return fail();
-    profile = await verify(data.id_token, env.GOOGLE_CLIENT_ID, row.nonce);
   } catch {
-    return fail();
+    return fail("token_exchange_connection_failed");
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    return fail("token_exchange_non_json", { status: response.status });
+  }
+  if (!response.ok) {
+    return fail("token_exchange_rejected", { status: response.status, reason: allowedProviderError(data?.error) });
+  }
+  if (typeof data?.id_token !== "string") return fail("id_token_missing");
+
+  let profile;
+  try {
+    profile = await verify(data.id_token, googleClientId(env), row.nonce);
+  } catch (error) {
+    return fail("id_token_verification_failed", { reason: jwtErrors.has(error?.code) ? error.code : "other" });
   }
 
   const token = random();
@@ -114,8 +157,13 @@ async function finishLogin(request, url, env, exchange, verify) {
       SELECT ?, subject, ? FROM users WHERE subject = ? AND disabled = 0`).bind(await digest(token), time + sessionTTL, profile.sub),
   ];
   if (previous) changes.unshift(env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(await digest(previous)));
-  const results = await env.DB.batch(changes);
-  if (!results.at(-1).meta.changes) return fail();
+  try {
+    const results = await env.DB.batch(changes);
+    if (!results.at(-1)?.meta?.changes) return fail("session_not_created");
+  } catch {
+    return fail("account_or_session_write_failed");
+  }
+  reportAuth("complete");
   return redirect("/studio", cookie(loginCookie, "", 0), cookie(sessionCookie, token, sessionTTL));
 }
 

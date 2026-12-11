@@ -117,3 +117,38 @@ test("logout invalidates the stored session", async () => {
   assert.equal(logout.status, 303);
   assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie } })).status, 401);
 });
+
+test("Google exchange rejection records only an allowlisted reason", async t => {
+  const diagnostics = [];
+  t.mock.method(console, "info", entry => diagnostics.push(JSON.parse(entry)));
+  const env = environment();
+  env.GOOGLE_CLIENT_ID = ` ${audience}\n`;
+  env.GOOGLE_CLIENT_SECRET = " test-secret\n";
+  const worker = createWorker({
+    async exchange(url, request) {
+      assert.equal(url, "https://oauth2.googleapis.com/token");
+      assert.equal(request.headers["Content-Type"], "application/x-www-form-urlencoded");
+      assert.equal(request.body.get("client_id"), audience);
+      assert.equal(request.body.get("client_secret"), "test-secret");
+      assert.equal(request.body.get("redirect_uri"), base + "/auth/callback");
+      return Response.json({ error: "invalid_client", error_description: "provider detail with private data" }, { status: 401 });
+    },
+  });
+  const start = await send(worker, env, "/auth/google");
+  const state = new URL(start.headers.get("Location")).searchParams.get("state");
+  const credentials = { headers: { cookie: cookiePart(start.headers.get("Set-Cookie")) } };
+  const path = `/auth/callback?state=${state}&code=fixture-code`;
+  const absent = await send(worker, env, path);
+  assert.equal(absent.headers.get("Location"), "/studio?login=failed");
+  const rejected = await send(worker, env, path, credentials);
+  assert.equal(rejected.headers.get("Location"), "/studio?login=failed");
+  const replay = await send(worker, env, path, credentials);
+  assert.equal(replay.headers.get("Location"), "/studio?login=failed");
+  assert.deepEqual(diagnostics, [
+    { event: "pdffun_google_oauth", stage: "transaction_cookie_missing_or_invalid" },
+    { event: "pdffun_google_oauth", stage: "token_exchange_rejected", status: 401, reason: "invalid_client" },
+    { event: "pdffun_google_oauth", stage: "transaction_expired_or_consumed" },
+  ]);
+  const result = await env.DB.prepare("SELECT COUNT(*) AS total FROM users").bind().first();
+  assert.equal(result.total, 0);
+});
