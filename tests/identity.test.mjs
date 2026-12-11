@@ -22,7 +22,7 @@ function fakeGoogle(subject = "account-123") {
   const scope = { state: null, nonce: null, subject };
   const worker = createWorker({
     async exchange(url, options) {
-      requests.push({ url, params: options.body });
+      requests.push({ url, params: new URLSearchParams(options.body) });
       return Response.json({ id_token: await token(scope.subject, scope.nonce) });
     },
     verify: (encoded, client, nonce) => verifyGoogle(encoded, client, nonce, keys.publicKey),
@@ -128,9 +128,9 @@ test("Google exchange rejection records only an allowlisted reason", async t => 
     async exchange(url, request) {
       assert.equal(url, "https://oauth2.googleapis.com/token");
       assert.equal(request.headers["Content-Type"], "application/x-www-form-urlencoded");
-      assert.equal(request.body.get("client_id"), audience);
-      assert.equal(request.body.get("client_secret"), "test-secret");
-      assert.equal(request.body.get("redirect_uri"), base + "/auth/callback");
+      assert.equal(new URLSearchParams(request.body).get("client_id"), audience);
+      assert.equal(new URLSearchParams(request.body).get("client_secret"), "test-secret");
+      assert.equal(new URLSearchParams(request.body).get("redirect_uri"), base + "/auth/callback");
       return Response.json({ error: "invalid_client", error_description: "provider detail with private data" }, { status: 401 });
     },
   });
@@ -158,10 +158,11 @@ test("the default OAuth transport preserves the Workers fetch receiver", async t
   const diagnostics = [];
   let received = false;
   t.mock.method(console, "info", entry => diagnostics.push(JSON.parse(entry)));
-  t.mock.method(globalThis, "fetch", function (url, options) {
+  t.mock.method(globalThis, "fetch", async function (request) {
     assert.equal(this, globalThis);
-    assert.equal(url, "https://oauth2.googleapis.com/token");
-    assert.equal(options.body.get("grant_type"), "authorization_code");
+    assert.equal(request.url, "https://oauth2.googleapis.com/token");
+    assert.equal(request.redirect, "manual");
+    assert.equal((await request.formData()).get("grant_type"), "authorization_code");
     received = true;
     return Promise.resolve(Response.json({ error: "invalid_grant" }, { status: 400 }));
   });
@@ -183,13 +184,14 @@ test("default token exchange and signing-key fetch complete sign-up in a receive
   const env = environment();
   const jwk = { ...await exportJWK(keys.publicKey), alg: "RS256", use: "sig" };
   let nonce;
-  t.mock.method(globalThis, "fetch", async function (url) {
+  t.mock.method(globalThis, "fetch", async function (request) {
     assert.equal(this, globalThis);
-    visits.push(String(url));
-    if (String(url) === "https://oauth2.googleapis.com/token") {
+    const { url } = request;
+    visits.push(url);
+    if (url === "https://oauth2.googleapis.com/token") {
       return Response.json({ id_token: await token("receiver-fixture", nonce) });
     }
-    assert.equal(String(url), "https://www.googleapis.com/oauth2/v3/certs");
+    assert.equal(url, "https://www.googleapis.com/oauth2/v3/certs");
     return Response.json({ keys: [jwk] });
   });
   const worker = createWorker();
@@ -206,4 +208,29 @@ test("default token exchange and signing-key fetch complete sign-up in a receive
   assert.equal(profile.status, 200);
   assert.equal((await profile.json()).subject, "receiver-fixture");
   assert.deepEqual(visits, ["https://oauth2.googleapis.com/token", "https://www.googleapis.com/oauth2/v3/certs"]);
+});
+
+test("Google token exchange never follows redirects or forwards credentials", async t => {
+  const diagnostics = [];
+  t.mock.method(console, "info", entry => diagnostics.push(JSON.parse(entry)));
+  const env = environment();
+  let exchanges = 0;
+  const worker = createWorker({
+    async exchange(url, request) {
+      exchanges++;
+      assert.equal(url, "https://oauth2.googleapis.com/token");
+      assert.equal(request.redirect, "manual");
+      return new Response(null, { status: 307, headers: { Location: "https://different.example.test/" } });
+    },
+  });
+  const start = await send(worker, env, "/auth/google");
+  const state = new URL(start.headers.get("Location")).searchParams.get("state");
+  const callback = await send(worker, env, `/auth/callback?state=${state}&code=fixture-code`, {
+    headers: { cookie: cookiePart(start.headers.get("Set-Cookie")) },
+  });
+  assert.equal(callback.headers.get("Location"), "/studio?login=failed");
+  assert.equal(exchanges, 1);
+  assert.deepEqual(diagnostics, [
+    { event: "pdffun_google_oauth", stage: "token_exchange_redirect_refused", status: 307 },
+  ]);
 });

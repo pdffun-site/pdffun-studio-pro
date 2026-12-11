@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 
 // Keep the native receiver for both the token POST and Google's signing keys.
-const workerFetch = (url, init) => globalThis.fetch(url, init);
+const workerFetch = (url, init) => globalThis.fetch(new Request(url, init));
 const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"), {
   [customFetch]: workerFetch,
 });
@@ -125,8 +125,8 @@ async function finishLogin(request, url, env, exchange, verify) {
         code, code_verifier: row.verifier, client_id: googleClientId(env),
         client_secret: googleClientSecret(env), redirect_uri: env.PUBLIC_ORIGIN + "/auth/callback",
         grant_type: "authorization_code",
-      }),
-      redirect: "error",
+      }).toString(),
+      redirect: "manual",
     });
   } catch (error) {
     const message = typeof error?.message === "string" ? error.message : "";
@@ -135,6 +135,10 @@ async function finishLogin(request, url, env, exchange, verify) {
       /timed? out|timeout/i.test(message) ? "timeout" :
       /disallowed|not allowed|blocked/i.test(message) ? "outbound_policy" : "other";
     return fail("token_exchange_connection_failed", { reason });
+  }
+
+  if (response.redirected || response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
+    return fail("token_exchange_redirect_refused", { status: response.status });
   }
 
   let data;

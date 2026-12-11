@@ -44,14 +44,16 @@ const test = base.extend({
     const worker = createWorker({
       async exchange(url, request) {
         expect(url).toBe("https://oauth2.googleapis.com/token");
-        const code = request.body.get("code");
+        expect(request.redirect).toBe("manual");
+        const form = new URLSearchParams(request.body);
+        const code = form.get("code");
         const grant = pending.get(code);
         pending.delete(code);
-        const verifier = request.body.get("code_verifier") || "";
+        const verifier = form.get("code_verifier") || "";
         if (!grant || grant.challenge !== createHash("sha256").update(verifier).digest("base64url")) {
           return Response.json({ error: "invalid_grant" }, { status: 400 });
         }
-        expect(request.body.get("redirect_uri")).toBe(env.PUBLIC_ORIGIN + "/auth/callback");
+        expect(form.get("redirect_uri")).toBe(env.PUBLIC_ORIGIN + "/auth/callback");
         const idToken = await new SignJWT({ nonce: grant.nonce, email_verified: true, email: grant.email, name: grant.name })
           .setProtectedHeader({ alg: "RS256" }).setIssuer(google).setAudience(audience)
           .setSubject(grant.subject).setIssuedAt().setExpirationTime("5m").sign(keys.privateKey);
