@@ -1,0 +1,3 @@
+Phase 2 development preview
+26 enabled tool IDs have explicit SVG icon definitions. Added 12 missing icons and differentiated PNG from JPG. Added keyboard focus, Escape dismissal, reduced-motion support and card hover styling. Updated service worker cache version. Fixed category rendering when no matching category button exists.
+All standalone JS syntax checks passed. Browser navigation was blocked by environment administrator; visual and end-to-end tool output testing remain pending. External CDN dependencies remain. No new tools, login, admin or APK added in this phase. Not a production release.

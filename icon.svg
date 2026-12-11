@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+    <linearGradient id="foldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af" />
+      <stop offset="100%" stop-color="#f43f5e" />
+    </linearGradient>
+  </defs>
+  <!-- Background Rounded Rect -->
+  <rect width="512" height="512" rx="110" fill="url(#bgGrad)" />
+  <!-- Outer Glow Ring -->
+  <rect x="24" y="24" width="464" height="464" rx="90" fill="none" stroke="#e11d48" stroke-width="6" opacity="0.4" />
+  
+  <!-- Document Shape -->
+  <g transform="translate(116, 76)">
+    <!-- Main page body -->
+    <path d="M 0 32 C 0 14.3 14.3 0 32 0 L 190 0 L 280 90 L 280 328 C 280 345.7 265.7 360 248 360 L 32 360 C 14.3 360 0 345.7 0 328 Z" fill="url(#roseGrad)" />
+    <!-- Folded Corner -->
+    <path d="M 190 0 L 190 70 C 190 81 199 90 210 90 L 280 90 Z" fill="url(#foldGrad)" opacity="0.9" />
+    
+    <!-- PDF Text badge -->
+    <rect x="36" y="145" width="208" height="64" rx="14" fill="#ffffff" />
+    <text x="140" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="900" fill="#e11d48" text-anchor="middle" letter-spacing="2">PDF</text>
+    
+    <!-- Accent lines -->
+    <rect x="42" y="240" width="196" height="14" rx="7" fill="#ffffff" opacity="0.8" />
+    <rect x="42" y="270" width="140" height="14" rx="7" fill="#ffffff" opacity="0.8" />
+    <rect x="42" y="300" width="170" height="14" rx="7" fill="#ffffff" opacity="0.5" />
+    
+    <!-- Sparkle / Star icon -->
+    <path d="M 230 40 L 235 55 L 250 60 L 235 65 L 230 80 L 225 65 L 210 60 L 225 55 Z" fill="#ffffff" />
+  </g>
+</svg>
