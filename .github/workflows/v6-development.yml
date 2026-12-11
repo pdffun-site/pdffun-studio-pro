@@ -28,6 +28,7 @@ jobs:
       - run: npm test
       - run: npm run test:browser
       - run: npm run test:identity
+      - run: node scripts/check-private-worker-build.mjs
 
   dependency-audit:
     if: github.ref == 'refs/heads/development/v6-ultimate'
