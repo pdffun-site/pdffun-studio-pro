@@ -753,16 +753,18 @@
   }
 
   async function runTool() {
+    const tool = state.activeToolId;
     const status = byId("toolStatusText");
     status.textContent = "Processing on your device…";
     clearResult();
     try {
-      const res = await processToolEngine(state.activeToolId);
+      const res = await processToolEngine(tool);
       const bytes = res.downloadBytes || res.bytes;
       state.outputBytes = res.bytes;
       state.outputBlob = new Blob([bytes], { type: res.mime || "application/pdf" });
       state.outputFilename = res.filename || "output.pdf";
-      window.PDFFunHistory.record(activeTool().id);
+      window.PDFFunHistory.record(tool);
+      window.PDFFunUsage?.record(tool);
 
       byId("downloadBtn").disabled = false;
       const ready = `Ready: ${state.outputFilename} (${formatBytes(bytes.length)})`;

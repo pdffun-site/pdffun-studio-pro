@@ -37,3 +37,7 @@ After the intended test admin signs in, open `/api/me` in that same signed-in br
 ## Advertising configuration
 
 A public build can generate `ads.txt` by setting `ADSENSE_PUBLISHER_ID` to the publisher ID supplied by Google. The app loads no advertising scripts. Publisher verification, consent settings and live ad integration are separate from the development preview.
+
+## Optional usage analytics
+
+Apply `server/migrations/0002_usage.sql` after the identity migration on a development D1 database, then enable `USAGE_ANALYTICS_ENABLED=true` on the private Worker. The workspace setting is off by default in each browser. An opted-in browser sends one catalog ID for each successful tool run. Guest counts are grouped by tool and UTC day. Signed-in counts are linked to the member's account via the existing server session. The admin dashboard shows the last 30 days. Analytics are approximate and may omit offline runs, blocked requests or runs over the daily counter cap. After switching off sharing, the browser sends no further usage events. Existing aggregates age out as described in the security checklist.

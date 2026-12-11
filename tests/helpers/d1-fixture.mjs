@@ -1,11 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 
-const schema = await readFile(new URL("../../server/migrations/0001_identity.sql", import.meta.url), "utf8");
+const migrations = ["0001_identity.sql", "0002_usage.sql"];
+const schemas = await Promise.all(migrations.map(file =>
+  readFile(new URL("../../server/migrations/" + file, import.meta.url), "utf8")));
 
 export function createTestDatabase() {
   const sql = new DatabaseSync(":memory:");
-  sql.exec(schema);
+  for (const schema of schemas) sql.exec(schema);
   const binding = {
     prepare(query) {
       return {

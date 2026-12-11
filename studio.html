@@ -30,6 +30,11 @@
       <a id="studioAdmin" class="utility-link" href="/admin" hidden>Super Admin</a>
       <form id="studioLogout" action="/auth/logout" method="post" hidden><button class="utility-link" type="submit">Sign out</button></form>
     </section>
+    <section id="usagePreference" class="studio-account" hidden aria-labelledby="usage-title">
+      <h2 id="usage-title" data-i18n="usageTitle">Usage analytics</h2>
+      <label><input id="shareUsage" type="checkbox" aria-describedby="usage-details"> <span data-i18n="usageChoice">Share completed tool counts</span></label>
+      <p id="usage-details" data-i18n="usageDetails">Share the tool name and a daily count. Guest counts are grouped without guest IDs. Signed-in counts are linked to your account. Documents and filenames stay on your device.</p>
+    </section>
     <div class="studio-columns">
       <section aria-labelledby="favorites-title"><h2 id="favorites-title" data-i18n="favorites">Favorites</h2><ul id="studioFavorites"></ul></section>
       <section aria-labelledby="recent-title">

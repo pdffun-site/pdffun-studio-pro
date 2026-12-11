@@ -42,3 +42,5 @@ th .quiet { display: block; font-weight: 400; overflow-wrap: anywhere; }
 .audit { padding: 0; margin: 0; list-style: none; }
 .audit li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; padding-block: .6rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.usage-panel caption { text-align: left; font-weight: 700; }
+.usage-panel meter { width: clamp(4rem, 15vw, 12rem); accent-color: var(--link); }

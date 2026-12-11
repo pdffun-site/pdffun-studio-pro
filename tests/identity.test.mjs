@@ -150,6 +150,54 @@ test("admin session revocation is audited, idempotent, and restricted to non-adm
   assert.deepEqual(audit.results.map(row => [row.action, row.target]), [["revoke", "account-123"]]);
 });
 
+test("usage analytics store only daily guest and server-authenticated member counts", async () => {
+  const env = environment();
+  env.USAGE_ANALYTICS_ENABLED = "true";
+  env.ASSETS = { fetch: () => Response.json([["merge-pdf", "Merge PDF"]]) };
+  const google = fakeGoogle();
+  const member = await signIn(google, env);
+  google.scope.subject = "admin-123";
+  const admin = await signIn(google, env);
+  const post = (body, headers = {}) => send(google.worker, env, "/api/usage", {
+    method: "POST", headers: { origin: base, "Content-Type": "text/plain", ...headers }, body,
+  });
+
+  assert.equal((await post("merge-pdf", { origin: "https://elsewhere.test" })).status, 403);
+  assert.equal((await post("invalid-tool")).status, 400);
+  assert.equal((await post("merge-pdf", { "Content-Type": "application/json" })).status, 400);
+  assert.equal((await post("x".repeat(65))).status, 400);
+  assert.equal((await post("merge-pdf", { "Sec-GPC": "1" })).status, 204);
+  assert.equal((await post("merge-pdf", { DNT: "1" })).status, 204);
+  assert.equal((await post("merge-pdf", { "X-Account": "spoofed" })).status, 204);
+  assert.equal((await post("merge-pdf")).status, 204);
+  assert.equal((await post("merge-pdf", { cookie: member })).status, 204);
+  const guests = (await env.DB.prepare("SELECT * FROM guest_tool_usage").all()).results;
+  assert.deepEqual(Object.keys(guests[0]).sort(), ["day", "runs", "tool"]);
+  assert.deepEqual(guests.map(({ tool, runs }) => [tool, runs]), [["merge-pdf", 2]]);
+  const members = (await env.DB.prepare("SELECT * FROM member_tool_usage").all()).results;
+  assert.deepEqual(members.map(({ subject, tool, runs }) => [subject, tool, runs]), [["account-123", "merge-pdf", 1]]);
+  const report = await send(google.worker, env, "/admin", { headers: { cookie: admin } });
+  assert.match(await report.text(), /Usage analytics[\s\S]*Guest runs[\s\S]*Merge PDF/);
+  assert.equal((await send(google.worker, env, "/admin", { headers: { cookie: member } })).status, 403);
+});
+
+test("usage collection defaults off and prunes aged rows on analytics activity", async () => {
+  const env = environment();
+  env.ASSETS = { fetch: () => Response.json([["merge-pdf", "Merge PDF"]]) };
+  const google = fakeGoogle();
+  const post = () => send(google.worker, env, "/api/usage", {
+    method: "POST", headers: { origin: base, "Content-Type": "text/plain" }, body: "merge-pdf",
+  });
+  assert.deepEqual(await (await send(google.worker, env, "/api/usage")).json(), { enabled: false });
+  assert.equal((await post()).status, 204);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM guest_tool_usage").bind().first()).n, 0);
+  await env.DB.prepare("INSERT INTO guest_tool_usage VALUES (?, ?, ?)").bind("2000-01-01", "merge-pdf", 99).run();
+  env.USAGE_ANALYTICS_ENABLED = "true";
+  assert.equal((await post()).status, 204);
+  const rows = (await env.DB.prepare("SELECT runs FROM guest_tool_usage").all()).results;
+  assert.deepEqual(rows.map(row => row.runs), [1]);
+});
+
 test("Google exchange rejection records only an allowlisted reason", async t => {
   const diagnostics = [];
   t.mock.method(console, "info", entry => diagnostics.push(JSON.parse(entry)));

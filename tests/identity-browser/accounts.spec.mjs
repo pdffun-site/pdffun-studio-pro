@@ -39,7 +39,7 @@ const test = base.extend({
     let profile;
     const env = {
       GOOGLE_CLIENT_ID: audience, GOOGLE_CLIENT_SECRET: "test-only-secret",
-      ADMIN_GOOGLE_SUBJECTS: "admin-123", DB: db.binding, ASSETS: { fetch: asset },
+      ADMIN_GOOGLE_SUBJECTS: "admin-123", USAGE_ANALYTICS_ENABLED: "true", DB: db.binding, ASSETS: { fetch: asset },
     };
     const worker = createWorker({
       async exchange(url, request) {
@@ -171,4 +171,47 @@ test("Super Admin disables and reenables a member and records both actions", asy
   await page.getByRole("button", { name: "Enable account" }).click();
   await expect(page.getByText(`enable · ${user.email}`, { exact: false })).toBeVisible();
   expect((await sandbox.row("SELECT disabled FROM users WHERE subject = 'account-123'")).disabled).toBe(0);
+});
+
+test("optional analytics distinguish guest and signed-in runs in Super Admin", async ({ page, sandbox }) => {
+  const complete = async () => {
+    await page.goto(sandbox.origin + "/?tool=blank-pdf");
+    await page.locator("#sampleBtn").click();
+    await expect(page.locator("#toolStatusText")).toHaveText(/^Ready:/);
+  };
+  const completeAndShare = async () => {
+    const upload = page.waitForResponse(response =>
+      response.url() === sandbox.origin + "/api/usage" && response.request().method() === "POST");
+    await complete();
+    const event = await upload;
+    expect(event.status()).toBe(204);
+    expect(event.request().postData()).toBe("blank-pdf");
+  };
+
+  await complete();
+  expect((await sandbox.row("SELECT COUNT(*) AS n FROM guest_tool_usage")).n).toBe(0);
+  await page.goto(sandbox.origin + "/studio");
+  await page.getByRole("checkbox", { name: "Share completed tool counts" }).check();
+  await completeAndShare();
+  expect((await sandbox.row("SELECT runs FROM guest_tool_usage WHERE tool = 'blank-pdf'")).runs).toBe(1);
+
+  await sandbox.login(page, user);
+  await completeAndShare();
+  expect((await sandbox.row("SELECT runs FROM member_tool_usage WHERE subject = 'account-123'")).runs).toBe(1);
+  await page.goto(sandbox.origin + "/studio");
+  await page.getByRole("checkbox", { name: "Share completed tool counts" }).uncheck();
+  await complete();
+  expect((await sandbox.row("SELECT runs FROM member_tool_usage WHERE subject = 'account-123'")).runs).toBe(1);
+
+  await page.goto(sandbox.origin + "/studio");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: /Continue with Google/ })).toBeVisible();
+  await sandbox.login(page, admin);
+  await page.getByRole("link", { name: "Super Admin" }).click();
+  await expect(page.getByRole("heading", { name: "Usage analytics" })).toBeVisible();
+  const tool = page.getByRole("row", { name: /Blank PDF Maker/ });
+  await expect(tool.getByRole("cell").nth(1)).toHaveText("1");
+  await expect(tool.getByRole("cell").nth(2)).toHaveText("1");
+  const member = page.getByRole("row", { name: /Member Example/ });
+  await expect(member.getByRole("cell").nth(2)).toHaveText("1");
 });

@@ -1,3 +1,4 @@
+import { hasPrivacySignal, readTool, recordUsage, usageEnabled } from "./usage.mjs";
 import { accessPage, adminDashboard } from "./admin.mjs";
 import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
 
@@ -252,6 +253,22 @@ export function createWorker({ exchange = workerFetch, verify = verifyGoogle } =
         if (token) await env.DB.prepare("DELETE FROM sessions WHERE id = ?").bind(await digest(token)).run();
         return redirect("/studio", cookie(sessionCookie, "", 0));
       }
+      if (path === "/api/usage" && method === "GET") {
+        return json({ enabled: usageEnabled(env) && !hasPrivacySignal(request) });
+      }
+      if (path === "/api/usage" && method === "POST") {
+        if (request.headers.get("origin") !== url.origin) return json({ error: "Forbidden origin" }, 403);
+        if (!usageEnabled(env) || hasPrivacySignal(request)) return new Response(null, { status: 204, headers });
+        try {
+          const tool = await readTool(request);
+          if (!tool || !await recordUsage(env, tool, await currentUser(request, env))) {
+            return json({ error: "Invalid tool" }, 400);
+          }
+          return new Response(null, { status: 204, headers });
+        } catch {
+          return json({ error: "Usage analytics unavailable" }, 503);
+        }
+      }
       const user = await currentUser(request, env);
       const allowedAdmins = administrators(env);
       const isAdmin = !!user && allowedAdmins.has(user.subject);
@@ -262,7 +279,7 @@ export function createWorker({ exchange = workerFetch, verify = verifyGoogle } =
         const adminPage = path === "/admin" && method === "GET";
         if (!user) return adminPage ? adminHTML(accessPage(401), 401) : json({ error: "Sign in required" }, 401);
         if (!isAdmin) return adminPage ? adminHTML(accessPage(403), 403) : json({ error: "Administrator access required" }, 403);
-        if (adminPage) return adminHTML(await adminDashboard(env.DB, allowedAdmins, url, seconds()));
+        if (adminPage) return adminHTML(await adminDashboard(env, allowedAdmins, url, seconds()));
         if (path === "/api/admin/access" && method === "POST") return updateAccess(request, env, user, allowedAdmins);
       }
       return json({ error: "Not found" }, 404);

@@ -50,6 +50,9 @@ await Promise.all(vendorFiles.map(([source, target]) => cp(source, resolve(vendo
 const browser = { window: {}, document: {} };
 runInNewContext(await readFile("pdffun-engine.js", "utf8"), browser);
 const tools = browser.window.PDFFun.TOOLS;
+if (identityBuild) {
+  await writeFile(resolve(dist, "usage-catalog.json"), JSON.stringify(tools.map(({ id, name }) => [id, name])));
+}
 const toolLinks = selected => selected.map(tool =>
   `<li><a href="/tool-${tool.id}">${escapeHTML(tool.name)}</a><p>${escapeHTML(tool.desc)}</p></li>`
 ).join("\n");
@@ -97,6 +100,9 @@ const pageMetadata = await Promise.all(pages.map(async file => {
   html = html.replace(/<head>/i, `<head>${metadata}`);
   if (!html.includes('/locale.js') && html.includes('/v6-ui.js')) {
     html = html.replace(/<script[^>]*src="\/v6-ui.js"/, match => `<script defer src="/locale.js"></script>${match}`);
+  }
+  if (identityBuild && ["index.html", "studio.html"].includes(file)) {
+    html = html.replace("</head>", '<script defer src="/usage.js"></script></head>');
   }
   const seo = renderSeo(html, file, { privateBuild, tool: toolsByFile.get(file) });
   await writeFile(path, seo.html);

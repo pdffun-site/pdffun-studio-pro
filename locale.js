@@ -3,6 +3,7 @@
 
   const translations = {
     en: {
+      usageTitle: "Usage analytics", usageChoice: "Share completed tool counts", usageDetails: "Share the tool name and a daily count. Guest counts are grouped without guest IDs. Signed-in counts are linked to your account. Documents and filenames stay on your device.",
       workspace: "My workspace", workspacePrivacy: "Favorites and tool history stay in this browser. Documents and filenames are never saved here.",
       browse: "Browse tools", favorites: "Favorites", recent: "Recently used", clearHistory: "Clear history", remove: "Remove",
       emptyFavorites: "Save a tool here for quick access.", emptyRecent: "Completed tools will appear here.",
@@ -17,6 +18,7 @@
       preview: "Preview", emptyPreview: "Select a file or try a sample to see a preview."
     },
     es: {
+      usageTitle: "Estadísticas de uso", usageChoice: "Compartir el número de usos completados", usageDetails: "Comparte el nombre de la herramienta y un recuento diario. Los recuentos de invitados se agrupan sin identificadores. Al iniciar sesión, los recuentos se vinculan a tu cuenta. Los documentos y sus nombres se quedan en tu dispositivo.",
       workspace: "Mi espacio", workspacePrivacy: "Los favoritos y el historial permanecen en este navegador. Aquí no se guardan documentos ni nombres de archivo.",
       browse: "Explorar herramientas", favorites: "Favoritos", recent: "Uso reciente", clearHistory: "Borrar historial", remove: "Quitar",
       emptyFavorites: "Guarda una herramienta para acceder a ella rápidamente.", emptyRecent: "Aquí aparecerán las herramientas que uses.",
@@ -31,6 +33,7 @@
       preview: "Vista previa", emptyPreview: "Selecciona un archivo o prueba un ejemplo para ver la vista previa."
     },
     fr: {
+      usageTitle: "Statistiques d’utilisation", usageChoice: "Partager le nombre d’utilisations terminées", usageDetails: "Partagez le nom de l’outil et un décompte quotidien. Les décomptes des visiteurs sont regroupés sans identifiant. Une fois connecté, les décomptes sont associés à votre compte. Les documents et leurs noms restent sur votre appareil.",
       workspace: "Mon espace", workspacePrivacy: "Les favoris et l’historique restent dans ce navigateur. Aucun document ou nom de fichier n’est enregistré ici.",
       browse: "Parcourir les outils", favorites: "Favoris", recent: "Utilisés récemment", clearHistory: "Effacer l’historique", remove: "Retirer",
       emptyFavorites: "Ajoutez un outil pour y accéder rapidement.", emptyRecent: "Les outils que vous utilisez apparaîtront ici.",

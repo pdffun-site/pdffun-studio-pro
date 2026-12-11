@@ -14,3 +14,11 @@
 - [ ] Deploy and validate the updated admin screens on the owner-only Worker. Sites source Git previously returned HTTP 502.
 - [ ] Define retention and privacy controls before collecting tool usage. Keep document contents, filenames, and identifiers out of guest metrics.
 - [ ] Complete localization, Android and PWA validation, then run the release security, performance, SEO and AdSense checks.
+
+## Usage analytics deployment
+
+- Usage analytics default to disabled. Confirm both D1 migrations are present before enabling `USAGE_ANALYTICS_ENABLED`.
+- The preference is off by default and respects Global Privacy Control and Do Not Track. A signed-in member's counts are tied to the server-verified account. Guest rows store only a UTC day, catalog tool ID and count.
+- The request body is limited to a known tool ID. The app stores no document data, filenames, IP addresses, browser fingerprints or guest IDs in analytics tables.
+- Rows older than the 30-day UTC window are pruned on later analytics activity. Disabling collection does not immediately purge existing rows. Review deletion and D1 quota procedures before wider use.
+- The previous authenticated Sites version has an archive and can be redeployed with the current environment revision. The current Sites Git 502 prevents pushing source for a new archive-backed version. Treat the 0002 migration and feature flag as separate rollout checks.

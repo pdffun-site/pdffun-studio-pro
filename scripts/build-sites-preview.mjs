@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { build } from "esbuild";
 
@@ -21,9 +21,12 @@ await mkdir(resolve(artifact, "dist/.openai"));
 await writeJSON("dist/.openai/hosting.json", manifest);
 await cp("dist", resolve(artifact, "dist/client"), { recursive: true });
 
-const migration = await readFile("server/migrations/0001_identity.sql", "utf8");
-const sql = migration.trim().replace(/;\n(?=\n?\s*(?:CREATE|ALTER|INSERT|UPDATE|DELETE)\b)/g, ";\n--> statement-breakpoint\n") + "\n";
-await writeFile(resolve(artifact, "drizzle/0001_identity.sql"), sql);
+const migrations = (await readdir("server/migrations")).filter(file => file.endsWith(".sql")).sort();
+for (const file of migrations) {
+  const migration = await readFile(resolve("server/migrations", file), "utf8");
+  const sql = migration.trim().replace(/;\n(?=\n?\s*(?:CREATE|ALTER|INSERT|UPDATE|DELETE)\b)/g, ";\n--> statement-breakpoint\n") + "\n";
+  await writeFile(resolve(artifact, "drizzle", file), sql);
+}
 await cp(resolve(artifact, "drizzle"), resolve(artifact, "dist/server/drizzle"), { recursive: true });
 
 await build({
