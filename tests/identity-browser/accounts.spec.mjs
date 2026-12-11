@@ -213,5 +213,21 @@ test("optional analytics distinguish guest and signed-in runs in Super Admin", a
   await expect(tool.getByRole("cell").nth(1)).toHaveText("1");
   await expect(tool.getByRole("cell").nth(2)).toHaveText("1");
   const member = page.getByRole("row", { name: /Member Example/ });
-  await expect(member.getByRole("cell").nth(2)).toHaveText("1");
+  const activity = member.getByRole("cell").nth(2);
+  await expect(activity.locator("summary")).toHaveText("1");
+  await activity.locator("summary").click();
+  await expect(activity.getByText("Blank PDF Maker · 1")).toBeVisible();
+});
+
+test("workspace identity and analytics settings follow the selected locale", async ({ page, sandbox }) => {
+  await page.addInitScript(() => localStorage.setItem("pdffun-locale", "es"));
+  await page.goto(sandbox.origin + "/studio?login=failed");
+  await expect(page.getByRole("heading", { name: "Cuenta" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continuar con Google" })).toBeVisible();
+  await expect(page.locator("#studioAuthStatus")).toContainText("No se pudo iniciar sesión");
+  await expect(page.getByRole("checkbox", { name: "Compartir el número de usos completados" })).toBeVisible();
+  await page.evaluate(() => window.PDFFunLocale.change("fr"));
+  await expect(page.getByRole("heading", { name: "Compte" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continuer avec Google" })).toBeVisible();
+  await expect(page.locator("#studioAuthStatus")).toContainText("La connexion avec Google a échoué");
 });

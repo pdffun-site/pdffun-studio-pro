@@ -409,8 +409,15 @@ test("app shell and local PDF output work offline after install", async ({ page,
     if (navigator.serviceWorker.controller) return;
     await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
   });
+  await page.goto("/studio?navigation-test=transient");
+  const queryKeys = await page.evaluate(async () => {
+    const names = await caches.keys();
+    const entries = await Promise.all(names.map(async name => (await caches.open(name)).keys()));
+    return entries.flat().map(entry => new URL(entry.url)).filter(url => url.searchParams.has("navigation-test")).length;
+  });
+  expect(queryKeys).toBe(0);
   await context.setOffline(true);
-  await page.reload();
+  await page.goto("/?tool=merge-pdf");
   await expect(page.locator("#activeToolTitle")).toHaveText("Merge PDF");
   const { bytes } = await run(page, "#sampleBtn");
   expect((await PDFDocument.load(bytes)).getPageCount()).toBe(6);

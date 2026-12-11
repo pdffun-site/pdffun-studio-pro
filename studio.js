@@ -69,18 +69,22 @@
     const account = document.getElementById("studioAccount");
     if (!account || !document.querySelector('meta[name="pdffun-identity"]')) return;
     const status = document.getElementById("studioAuthStatus");
+    const show = key => {
+      status.dataset.i18n = key;
+      status.textContent = t(key, "");
+    };
     try {
       account.hidden = false;
       const config = await fetch("/api/auth-config", { cache: "no-store" });
       if (!config.ok) throw Error("Account configuration unavailable");
       if (!(await config.json()).google) {
-        status.textContent = "Google sign-in is awaiting private preview configuration.";
+        show("accountSetup");
         return;
       }
       const response = await fetch("/api/me", { cache: "no-store" });
       if (response.status === 401) {
         const failed = new URLSearchParams(location.search).get("login") === "failed";
-        status.textContent = failed ? "Google sign-in failed. Try again." : "Sign in or create an account with Google.";
+        show(failed ? "accountRetry" : "accountWelcome");
         document.getElementById("studioLogin").hidden = false;
         return;
       }
@@ -90,7 +94,7 @@
       document.getElementById("studioAdmin").hidden = !profile.isAdmin;
       document.getElementById("studioLogout").hidden = false;
     } catch {
-      status.textContent = "Account information is unavailable.";
+      show("accountUnavailable");
     }
   }
 

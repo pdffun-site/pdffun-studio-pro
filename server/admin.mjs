@@ -19,6 +19,12 @@ export function accessPage(status) {
   return layout(title, `<section class="notice"><h1>${title}</h1><p>${message}</p><div class="actions">${action}<a href="/tools">Browse PDF tools</a></div></section>`);
 }
 
+function memberActivity(entry) {
+  if (!entry) return "0";
+  const tools = entry.tools.map(tool => `<li>${escapeHTML(tool.name)} · ${tool.runs}</li>`).join("");
+  return `<details><summary>${entry.total}</summary><ul class="member-tools">${tools}</ul></details>`;
+}
+
 function accountRow(account, allowedAdmins, usage) {
   const { subject, display_name: name, email, disabled, sessions } = account;
   const subjectValue = escapeHTML(subject);
@@ -26,7 +32,7 @@ function accountRow(account, allowedAdmins, usage) {
   const toggle = disabled ? "enable" : "disable";
   const forms = allowedAdmins.has(subject) ? '<span class="quiet">Managed in settings</span>' :
     `<form class="actions" method="post" action="/api/admin/access"><input type="hidden" name="subject" value="${subjectValue}"><button name="action" value="${toggle}">${disabled ? "Enable account" : "Disable account"}</button>${sessions ? '<button name="action" value="revoke">Revoke sessions</button>' : ""}</form>`;
-  return `<tr><th scope="row"><strong>${escapeHTML(name || email)}</strong><span class="quiet">${escapeHTML(email)}</span></th><td><span class="status">${identity}</span></td><td>${sessions}</td>${usage ? `<td>${usage.members.get(subject) || 0}</td>` : ""}<td>${forms}</td></tr>`;
+  return `<tr><th scope="row"><strong>${escapeHTML(name || email)}</strong><span class="quiet">${escapeHTML(email)}</span></th><td><span class="status">${identity}</span></td><td>${sessions}</td>${usage ? `<td>${memberActivity(usage.members.get(subject))}</td>` : ""}<td>${forms}</td></tr>`;
 }
 
 function analyticsPanel(usage) {

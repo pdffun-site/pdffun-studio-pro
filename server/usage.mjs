@@ -97,13 +97,23 @@ export async function usageReport(env, subjects) {
       UNION ALL SELECT tool, 0, runs FROM member_tool_usage WHERE day >= ?
       ) GROUP BY tool ORDER BY SUM(guests + members) DESC, tool LIMIT 10`)
       .bind(window.cutoff, window.cutoff).all(),
-    subjects.length ? db.prepare(`SELECT subject, SUM(runs) AS runs FROM member_tool_usage
-      WHERE day >= ? AND subject IN (${subjects.map(() => "?").join(",")}) GROUP BY subject`)
+    subjects.length ? db.prepare(`WITH totals AS (
+      SELECT subject, tool, SUM(runs) AS runs FROM member_tool_usage
+      WHERE day >= ? AND subject IN (${subjects.map(() => "?").join(",")}) GROUP BY subject, tool
+      ), ranked AS (
+      SELECT subject, tool, runs, SUM(runs) OVER (PARTITION BY subject) AS total,
+        ROW_NUMBER() OVER (PARTITION BY subject ORDER BY runs DESC, tool) AS position FROM totals
+      ) SELECT subject, tool, runs, total FROM ranked WHERE position <= 5 ORDER BY subject, position`)
       .bind(window.cutoff, ...subjects).all() : { results: [] },
   ]);
+  const byMember = new Map();
+  for (const row of members.results) {
+    if (!byMember.has(row.subject)) byMember.set(row.subject, { total: row.total, tools: [] });
+    byMember.get(row.subject).tools.push({ name: catalog.get(row.tool) ?? row.tool, runs: row.runs });
+  }
   return {
     totals,
     tools: top.results.map(row => ({ ...row, name: catalog.get(row.tool) ?? row.tool })),
-    members: new Map(members.results.map(row => [row.subject, row.runs])),
+    members: byMember,
   };
 }
