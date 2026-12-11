@@ -1,0 +1,225 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+import JSZip from "jszip";
+import { runInNewContext } from "node:vm";
+
+const sandbox = { window: {}, document: {} };
+runInNewContext(await readFile("pdffun-engine.js", "utf8"), sandbox);
+const tools = sandbox.window.PDFFun.TOOLS;
+
+async function pdfFixture() {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  for (let index = 1; index <= 3; index++) {
+    pdf.addPage([480, 620]).drawText(`Source page ${index}`, { x: 50, y: 540, font });
+  }
+  const field = pdf.getForm().createTextField("client");
+  field.setText("PDFFun");
+  field.addToPage(pdf.getPage(0), { x: 50, y: 480, width: 170, height: 25 });
+  pdf.setAuthor("Source Author");
+  return Buffer.from(await pdf.save({ useObjectStreams: false }));
+}
+
+async function run(page, selector) {
+  await page.locator(selector).click();
+  await expect(page.locator("#toolStatusText")).toHaveText(/^Ready:/, { timeout: 35_000 });
+  await expect(page.locator("#downloadBtn")).toBeEnabled();
+  const download = page.waitForEvent("download");
+  await page.locator("#downloadBtn").click();
+  const file = await download;
+  return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
+}
+
+for (const tool of tools) {
+  test(`${tool.name} produces an inspectable file`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(`/?tool=${tool.id}`);
+    await expect(page.locator("#activeToolTitle")).toHaveText(tool.name);
+    let result;
+    if (tool.id === "flatten-pdf") {
+      await page.locator("#primaryFileInput").setInputFiles({
+        name: "form.pdf", mimeType: "application/pdf", buffer: await pdfFixture(),
+      });
+      result = await run(page, "#processBtn");
+    } else {
+      result = await run(page, "#sampleBtn");
+    }
+    const { name, bytes } = result;
+    expect(bytes.length).toBeGreaterThan(12);
+    if (name.endsWith(".pdf")) {
+      const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+      expect(doc.getPageCount()).toBeGreaterThan(0);
+      const counts = {
+        "merge-pdf": 6, "split-pdf": 2, "visual-page-deleter": 2, "organize-pdf": 1, "jpg-to-pdf": 2,
+        "reverse-pdf": 3, "interleave-pdfs": 6, "duplicate-pages": 4, "insert-blank-pages": 4,
+        "two-up-pdf": 2, "blank-pdf": 1, "pdf-grayscale": 3, "pdf-invert-colors": 3, "rasterize-pdf": 3,
+      };
+      if (counts[tool.id]) expect(doc.getPageCount()).toBe(counts[tool.id]);
+      if (tool.id === "rotate-pdf") expect(doc.getPage(0).getRotation().angle).toBe(90);
+      if (tool.id === "crop-pdf") expect(doc.getPage(0).getCropBox().width).toBe(440);
+      if (tool.id === "resize-pdf") expect(doc.getPage(0).getWidth()).toBeCloseTo(595.28, 2);
+      if (tool.id === "flatten-pdf") expect(doc.getForm().getFields()).toHaveLength(0);
+      if (tool.id === "metadata-scrubber") expect(doc.getProducer()).toBeUndefined();
+      if (tool.id === "reverse-pdf") {
+        const text = await page.evaluate(async () => (await window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes))[0].text);
+        expect(text).toContain("Sample page 3");
+      }
+      if (tool.id === "two-up-pdf") expect(doc.getPage(0).getWidth()).toBeCloseTo(841.89, 2);
+      if (["pdf-grayscale", "pdf-invert-colors", "rasterize-pdf"].includes(tool.id)) {
+        const first = await page.evaluate(async () => (await window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes))[0].text);
+        expect(first).toBe("");
+      }
+      if (tool.id === "compress-target") expect(bytes.length).toBeLessThanOrEqual(200 * 1024);
+    } else if (name.endsWith(".pptx") || name.endsWith(".zip")) {
+      const zip = await JSZip.loadAsync(bytes);
+      if (name.endsWith(".pptx")) expect(zip.file("ppt/slides/slide3.xml")).toBeTruthy();
+      if (tool.id === "split-pages-zip") {
+        const entries = Object.keys(zip.files);
+        expect(entries).toEqual(["page-1.pdf", "page-2.pdf", "page-3.pdf"]);
+        for (const entry of entries) expect((await PDFDocument.load(await zip.file(entry).async("uint8array"))).getPageCount()).toBe(1);
+      }
+      if (tool.id === "pdf-to-jpg") {
+        const image = await zip.file("page-3.jpg").async("nodebuffer");
+        expect(image.subarray(0, 3).toString("hex")).toBe("ffd8ff");
+      }
+    } else if (name.endsWith(".png")) {
+      expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    } else if (name.endsWith(".webp")) {
+      expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
+    } else if (name.endsWith(".json")) {
+      const data = JSON.parse(bytes.toString());
+      expect(data.pageCount).toBe(3);
+      expect(data.pages[0].text).toContain("Sample page 1");
+    } else if (tool.id === "pdf-link-report") {
+      expect(bytes.toString()).toBe("page,destination");
+    } else {
+      const markers = {
+        "pdf-metadata-report": /PDFFormatVersion:/, "pdf-form-report": /Fields: 0/,
+        "pdf-safety-report": /Embedded attachments: 0/, "file-checksum": /^[a-f0-9]{64}  sample\.txt/m,
+        "pdf-page-report": /1,480\.00,620\.00,0,portrait/, "compare-pdf-text": /Page 1: Unchanged/,
+        "pdf-to-html": /<section><h2>Page 1<\/h2>/, "pdf-text-statistics": /Words: [1-9]/,
+      };
+      expect(bytes.toString("utf8")).toMatch(markers[tool.id] || /page|sample|summary/i);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test("bad pages clear prior downloads and drag and drop accepts a valid PDF", async ({ page }) => {
+  await page.goto("/?tool=split-pdf");
+  const data = await page.evaluateHandle(async () => {
+    const dt = new DataTransfer();
+    const bytes = await window.PDFFun.createSampleMultiPagePdf();
+    dt.items.add(new File([bytes], "dropped.pdf", { type: "application/pdf" }));
+    return dt;
+  });
+  await page.locator("#fileDropZone").dispatchEvent("drop", { dataTransfer: data });
+  await expect(page.locator("#uploadedFilesList")).toContainText("dropped.pdf");
+  await run(page, "#processBtn");
+  await page.locator("#optSplitRange").fill("1oops, 99");
+  await page.locator("#processBtn").click();
+  await expect(page.locator("#toolStatusText")).toContainText("Enter page numbers or ranges");
+  await expect(page.locator("#downloadBtn")).toBeDisabled();
+});
+
+test("metadata removal deletes supplied metadata", async ({ page }) => {
+  await page.goto("/?tool=metadata-scrubber");
+  await page.locator("#primaryFileInput").setInputFiles({
+    name: "author.pdf", mimeType: "application/pdf", buffer: await pdfFixture(),
+  });
+  const { bytes } = await run(page, "#processBtn");
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  expect(pdf.getAuthor()).toBeUndefined();
+});
+
+test("scanned image takes the actual OCR path without external requests", async ({ page }) => {
+  const external = [];
+  page.on("request", request => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith("http://127.0.0.1:3417/")) external.push(request.url());
+  });
+  await page.goto("/?tool=ocr-pdf");
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 350;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 900, 350);
+    ctx.fillStyle = "black";
+    ctx.font = "bold 58px Arial";
+    ctx.fillText("DOCUMENT TEST", 65, 170);
+    const pdf = await window.PDFLib.PDFDocument.create();
+    const image = await pdf.embedPng(canvas.toDataURL("image/png"));
+    pdf.addPage([450, 175]).drawImage(image, { x: 0, y: 0, width: 450, height: 175 });
+    return btoa(String.fromCharCode(...await pdf.save()));
+  });
+  await page.locator("#primaryFileInput").setInputFiles({
+    name: "scan.pdf", mimeType: "application/pdf", buffer: Buffer.from(base64, "base64"),
+  });
+  const { bytes } = await run(page, "#processBtn");
+  expect(bytes.toString()).toContain("DOCUMENT TEST");
+  expect(external).toEqual([]);
+});
+
+test("mobile workspace search and theme survive reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  if (await page.locator("html").getAttribute("data-theme") === "light") await page.locator("#v6-theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.locator("#searchInput").fill("Bates");
+  await expect(page.locator(".tool-card")).toHaveCount(1);
+  await page.locator(".tool-card").press("Enter");
+  await expect(page.locator("#activeToolTitle")).toHaveText("Bates Numbering");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("favorite and recent tools persist on the local dashboard", async ({ page }) => {
+  await page.goto("/?tool=merge-pdf");
+  await page.locator("#favoriteTool").click();
+  await expect(page.locator("#favoriteTool")).toHaveAttribute("aria-pressed", "true");
+  await run(page, "#sampleBtn");
+  await page.goto("/studio");
+  await expect(page.locator("#studioFavorites").getByRole("link")).toHaveText("Merge PDF");
+  await expect(page.locator("#studioRecent").getByRole("link")).toHaveText("Merge PDF");
+  await page.locator("#studioClear").click();
+  await expect(page.locator("#studioRecent").getByRole("link")).toHaveCount(0);
+  await expect(page.locator("#studioFavorites").getByRole("link")).toHaveText("Merge PDF");
+});
+
+test("Spanish search and navigator copy persist across pages", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#pdffunLocale").selectOption("es");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.locator("#searchInput").fill("Unir PDF");
+  await expect(page.locator(".tool-card h3")).toHaveText("Unir PDF");
+  await page.locator(".tool-card").click();
+  await expect(page.locator("#selectDocument")).toHaveText("Seleccionar archivos");
+  await page.goto("/studio");
+  await expect(page.locator("h1")).toHaveText("Mi espacio");
+});
+
+test("app shell and local PDF output work offline after install", async ({ page, context }) => {
+  await page.goto("/?tool=merge-pdf");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (navigator.serviceWorker.controller) return;
+    await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true }));
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("#activeToolTitle")).toHaveText("Merge PDF");
+  const { bytes } = await run(page, "#sampleBtn");
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(6);
+});
+
+test("a generated collection page leads to the working editor", async ({ page }) => {
+  await page.goto("/convert-pdf");
+  await page.getByRole("link", { name: "PDF Page to PNG", exact: true }).click();
+  await page.getByRole("link", { name: "Open PDF Page to PNG" }).click();
+  await expect(page.locator("#activeToolTitle")).toHaveText("PDF Page to PNG");
+  await expect(page.locator("#optExtra")).toHaveValue("1");
+});

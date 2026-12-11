@@ -1,33 +1,58 @@
-const CACHE_NAME = 'pdffun-pro-v6-0-hybrid-02';
-const ASSETS = ['/', '/organize-pdf', '/convert-pdf', '/compress-ocr', '/ai-pdf-tools', '/generator-tools', '/legal', '/pdffun-styles.css', '/pdffun-engine.js', '/pdffun-app.js', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable.png', '/install-app.js', '/tools', '/v6.css', '/v6-ui.js', '/utilities.css', '/hybrid.css', '/hybrid.js'];
-self.addEventListener('install', event => {
+const CACHE = "pdffun-pro-__BUILD_HASH__";
+const CORE = [
+  "/", "/tools", "/hybrid.css", "/hybrid.js", "/v6.css", "/v6-ui.js",
+  "/pdffun-styles.css", "/utilities.css", "/pdffun-engine.js", "/pdffun-extra.js", "/pdffun-app.js",
+  "/locale.js", "/index-ui.js", "/studio.js", "/studio",
+  "/pdf-renderer.js", "/vendor/pdfjs/pdf.min.mjs", "/vendor/pdfjs/pdf.worker.min.mjs",
+  "/vendor/libraries.js", "/install-app.js", "/manifest.json", "/icon.svg",
+  "/icon-192.png", "/icon-512.png", "/icon-maskable.png",
+];
+
+self.addEventListener("install", event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await Promise.allSettled(ASSETS.map(url => cache.add(url)));
+    await (await caches.open(CACHE)).addAll(CORE);
     await self.skipWaiting();
   })());
 });
-self.addEventListener('activate', event => {
+
+self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    await Promise.all((await caches.keys()).filter(key => key.startsWith('pdffun-pro-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    const outdated = (await caches.keys()).filter(key => key.startsWith("pdffun-pro-") && key !== CACHE);
+    await Promise.all(outdated.map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  if (request.mode !== 'navigate' && !ASSETS.includes(new URL(request.url).pathname)) return;
+
+self.addEventListener("fetch", event => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      /^\/(auth|api|admin)(?:\/|$)/.test(url.pathname)) return;
+  if (request.mode !== "navigate" && !CORE.includes(url.pathname) && !url.pathname.startsWith("/vendor/")) return;
   event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    if (url.pathname.startsWith("/vendor/")) {
+      const resource = await cache.match(request);
+      if (resource) return resource;
+    }
     try {
       const response = await fetch(request);
-      if (response.ok && !response.redirected) {
-        try { await (await caches.open(CACHE_NAME)).put(request, response.clone()); } catch (_) {}
+      if (response.ok && !/no-store/i.test(response.headers.get("Cache-Control") || "") &&
+          response.url && new URL(response.url).origin === self.location.origin) {
+        await cache.put(request, response.clone());
       }
       return response;
-    } catch (_) {
-      const cached = await (await caches.open(CACHE_NAME)).match(request);
+    } catch {
+      const cached = await cache.match(request);
       if (cached) return cached;
-      return new Response('Offline: please reconnect and reload.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
+      if (request.mode === "navigate" && url.pathname === "/") {
+        const home = await cache.match("/");
+        if (home) return home;
+      }
+      return new Response("This resource is unavailable offline.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      });
     }
   })());
 });

@@ -1,0 +1,109 @@
+(function () {
+  "use strict";
+
+  const translations = {
+    en: {
+      workspace: "My workspace", workspacePrivacy: "Favorites and tool history stay in this browser. Documents and filenames are never saved here.",
+      browse: "Browse tools", favorites: "Favorites", recent: "Recently used", clearHistory: "Clear history", remove: "Remove",
+      emptyFavorites: "Save a tool here for quick access.", emptyRecent: "Completed tools will appear here.",
+      all: "All tools", organize: "Organize", "convert-from": "Convert from PDF", "convert-to": "Convert to PDF",
+      optimize: "Compress & OCR", security: "Security", ai: "Analyze", generators: "Create",
+      titleStart: "Your PDF workspace.", titleEnd: "On your device.", heroDescription: "Organize, convert and inspect documents in a browser-based studio.",
+      search: "Search PDF tools", searchPlaceholder: "Search tools, e.g. merge PDF", toolLibrary: "Tool library", privacy: "Privacy",
+      free: "Free to use", local: "Local file processing", watermark: "No forced watermark",
+      open: "Open tool", noResults: "No matching tools.", favorite: "Save to favorites", favorited: "Saved to favorites",
+      light: "Light mode", dark: "Dark mode", language: "Language", selectFiles: "Select files",
+      run: "Run tool", sample: "Try sample", download: "Download", close: "Close", drop: "Or drop files here",
+      preview: "Preview", emptyPreview: "Select a file or try a sample to see a preview."
+    },
+    es: {
+      workspace: "Mi espacio", workspacePrivacy: "Los favoritos y el historial permanecen en este navegador. Aquí no se guardan documentos ni nombres de archivo.",
+      browse: "Explorar herramientas", favorites: "Favoritos", recent: "Uso reciente", clearHistory: "Borrar historial", remove: "Quitar",
+      emptyFavorites: "Guarda una herramienta para acceder a ella rápidamente.", emptyRecent: "Aquí aparecerán las herramientas que uses.",
+      all: "Todas", organize: "Organizar", "convert-from": "Convertir desde PDF", "convert-to": "Convertir a PDF",
+      optimize: "Comprimir y OCR", security: "Seguridad", ai: "Analizar", generators: "Crear",
+      titleStart: "Tu espacio PDF.", titleEnd: "En tu dispositivo.", heroDescription: "Organiza, convierte e inspecciona documentos en tu navegador.",
+      search: "Buscar herramientas PDF", searchPlaceholder: "Busca herramientas, p. ej. unir PDF", toolLibrary: "Herramientas", privacy: "Privacidad",
+      free: "Uso gratuito", local: "Procesamiento local", watermark: "Sin marcas obligatorias",
+      open: "Abrir herramienta", noResults: "No hay herramientas que coincidan.", favorite: "Guardar en favoritos", favorited: "Guardado en favoritos",
+      light: "Modo claro", dark: "Modo oscuro", language: "Idioma", selectFiles: "Seleccionar archivos",
+      run: "Ejecutar", sample: "Probar ejemplo", download: "Descargar", close: "Cerrar", drop: "O arrastra archivos aquí",
+      preview: "Vista previa", emptyPreview: "Selecciona un archivo o prueba un ejemplo para ver la vista previa."
+    },
+    fr: {
+      workspace: "Mon espace", workspacePrivacy: "Les favoris et l’historique restent dans ce navigateur. Aucun document ou nom de fichier n’est enregistré ici.",
+      browse: "Parcourir les outils", favorites: "Favoris", recent: "Utilisés récemment", clearHistory: "Effacer l’historique", remove: "Retirer",
+      emptyFavorites: "Ajoutez un outil pour y accéder rapidement.", emptyRecent: "Les outils que vous utilisez apparaîtront ici.",
+      all: "Tous les outils", organize: "Organiser", "convert-from": "Convertir depuis PDF", "convert-to": "Convertir en PDF",
+      optimize: "Compression et OCR", security: "Sécurité", ai: "Analyser", generators: "Créer",
+      titleStart: "Votre espace PDF.", titleEnd: "Sur votre appareil.", heroDescription: "Organisez, convertissez et inspectez vos documents dans votre navigateur.",
+      search: "Rechercher des outils PDF", searchPlaceholder: "Rechercher, p. ex. fusionner des PDF", toolLibrary: "Catalogue d’outils", privacy: "Confidentialité",
+      free: "Gratuit", local: "Traitement local", watermark: "Aucun filigrane imposé",
+      open: "Ouvrir l’outil", noResults: "Aucun outil correspondant.", favorite: "Ajouter aux favoris", favorited: "Ajouté aux favoris",
+      light: "Mode clair", dark: "Mode sombre", language: "Langue", selectFiles: "Sélectionner des fichiers",
+      run: "Exécuter", sample: "Tester un exemple", download: "Télécharger", close: "Fermer", drop: "Ou déposez vos fichiers ici",
+      preview: "Aperçu", emptyPreview: "Sélectionnez un fichier ou essayez un exemple pour afficher un aperçu."
+    },
+  };
+
+  const toolNames = {
+    "merge-pdf": ["Unir PDF", "Fusionner des PDF"], "split-pdf": ["Dividir PDF", "Diviser un PDF"],
+    "organize-pdf": ["Organizar PDF", "Organiser un PDF"], "rotate-pdf": ["Girar PDF", "Faire pivoter un PDF"],
+    "crop-pdf": ["Recortar PDF", "Rogner un PDF"], "page-numbers": ["Numerar páginas", "Numéroter les pages"],
+    "add-watermark": ["Añadir marca de agua", "Ajouter un filigrane"], "edit-pdf": ["Añadir texto a PDF", "Ajouter du texte"],
+    "visual-page-deleter": ["Eliminar páginas", "Supprimer des pages"], "resize-pdf": ["Cambiar tamaño de página", "Redimensionner les pages"],
+    "pdf-to-text": ["PDF a texto", "PDF en texte"], "pdf-to-powerpoint": ["Texto PDF a PowerPoint", "Texte PDF en PowerPoint"],
+    "pdf-to-markdown": ["PDF a Markdown", "PDF en Markdown"], "pdf-to-jpg": ["PDF a JPG", "PDF en JPG"],
+    "pdf-to-png": ["Página PDF a PNG", "Page PDF en PNG"], "jpg-to-pdf": ["JPG a PDF", "JPG en PDF"],
+    "compress-target": ["Comprimir PDF a un tamaño", "Compresser un PDF à une taille cible"],
+    "compress-pdf": ["Reescribir PDF sin pérdida", "Réécrire un PDF sans perte"],
+    "ocr-pdf": ["OCR PDF a texto", "OCR PDF en texte"], "barcode-generator": ["Generar códigos de barras y QR", "Créer des codes-barres et QR"],
+    "invoice-generator": ["Crear facturas y recibos", "Créer des factures et reçus"],
+    "ai-summarizer": ["Resumen extractivo de PDF", "Résumé extractif d’un PDF"], "bates-numbering": ["Numeración Bates", "Numérotation Bates"],
+    "add-header-footer": ["Añadir encabezado", "Ajouter un en-tête"], "flatten-pdf": ["Aplanar formularios PDF", "Aplatir les formulaires PDF"],
+    "metadata-scrubber": ["Eliminar metadatos comunes", "Supprimer les métadonnées courantes"],
+    "reverse-pdf": ["Invertir el orden de páginas", "Inverser l’ordre des pages"], "interleave-pdfs": ["Intercalar PDF", "Entrelacer des PDF"],
+    "split-pages-zip": ["Páginas PDF a ZIP", "Pages PDF en ZIP"], "insert-blank-pages": ["Insertar páginas en blanco", "Insérer des pages vierges"],
+    "duplicate-pages": ["Duplicar páginas PDF", "Dupliquer les pages PDF"], "two-up-pdf": ["Dos páginas por hoja", "Deux pages par feuille"],
+    "blank-pdf": ["Crear PDF en blanco", "Créer un PDF vierge"], "text-to-pdf": ["Texto a PDF", "Texte en PDF"],
+    "combine-text-files": ["Combinar archivos de texto", "Combiner des fichiers texte"], "normalize-text": ["Limpiar espacios de texto", "Nettoyer les espaces du texte"],
+    "pdf-to-json": ["Texto PDF a JSON", "Texte PDF en JSON"], "pdf-to-html": ["Texto PDF a HTML", "Texte PDF en HTML"],
+    "pdf-to-webp": ["Página PDF a WebP", "Page PDF en WebP"], "pdf-grayscale": ["PDF en escala de grises", "PDF en niveaux de gris"],
+    "pdf-invert-colors": ["Invertir colores de PDF", "Inverser les couleurs PDF"], "rasterize-pdf": ["Rasterizar PDF", "Pixelliser les pages PDF"],
+    "pdf-page-report": ["Informe de tamaños de página", "Rapport de dimensions des pages"], "pdf-metadata-report": ["Informe de metadatos PDF", "Rapport de métadonnées PDF"],
+    "pdf-link-report": ["Informe de enlaces PDF", "Rapport de liens PDF"], "pdf-form-report": ["Informe de formularios PDF", "Rapport de formulaires PDF"],
+    "pdf-safety-report": ["Inspección de seguridad PDF", "Inspection de sécurité PDF"], "file-checksum": ["Suma SHA-256", "Empreinte SHA-256"],
+    "compare-pdf-text": ["Comparar texto de PDF", "Comparer le texte de PDF"], "pdf-text-statistics": ["Estadísticas de texto PDF", "Statistiques de texte PDF"],
+  };
+
+  const key = "pdffun-locale";
+  let language = "en";
+  try {
+    const stored = localStorage.getItem(key);
+    if (Object.hasOwn(translations, stored)) language = stored;
+  } catch {}
+
+  function get(value) { return translations[language][value] ?? translations.en[value]; }
+
+  function render() {
+    document.documentElement.lang = language;
+    for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = get(node.dataset.i18n);
+    for (const node of document.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = get(node.dataset.i18nPlaceholder);
+    for (const node of document.querySelectorAll("[data-i18n-label]")) node.setAttribute("aria-label", get(node.dataset.i18nLabel));
+  }
+
+  window.PDFFunLocale = {
+    get,
+    render,
+    current: () => language,
+    toolName: tool => toolNames[tool.id]?.[{ es: 0, fr: 1 }[language]] || tool.name,
+    change(locale) {
+      if (!Object.hasOwn(translations, locale)) return;
+      language = locale;
+      try { localStorage.setItem(key, locale); } catch {}
+      render();
+      window.dispatchEvent(new Event("pdffun:locale"));
+    },
+  };
+  document.addEventListener("DOMContentLoaded", render);
+})();

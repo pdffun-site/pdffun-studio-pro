@@ -1,16 +1,29 @@
 # PDFFun Studio Pro
 
-A fast, free, and privacy-focused browser-based PDF utility suite where files are processed locally on your device without server uploads, with new tools and features added regularly.
+PDFFun is a browser-based PDF workspace. Its tools process documents locally and use self-hosted open-source libraries. The site offers 50 tools, a local workspace for favorites and tool history, English/Spanish/French navigation and catalog names, and an installable web app. Individual descriptions, help pages and some tool settings remain in English.
 
-## Key Capabilities
-- **Merge & Split PDFs:** Combine multiple PDFs or extract specific pages directly in your browser.
-- **Compress & Convert:** Optimize file sizes and convert documents cleanly without server uploads.
-- **Edit, Sign & Protect:** Add signatures, manage layouts, and handle everyday PDF tasks privately.
-- **Growing Feature Set:** New tools and improvements are added over time without locking the suite to a static count.
+## Development
 
-## Why Browser-Based (Client-Side) Processing?
-- **Privacy First:** Your documents stay in your browser session rather than being sent to remote servers.
-- **Instant Workflow:** Open the site and start working right away with no complicated setup.
+Use Node.js 24 or later.
 
-## Live Website
-Visit: [https://pdffun.link/](https://pdffun.link/)
+```sh
+npm ci
+npm run build
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+To test with an existing Chromium executable, set `PDFFUN_CHROMIUM` to its path. The browser test command serves `dist/` on an ephemeral local test process. `npm run build -- --private` sets the generated HTML and robots policy to noindex and omits advertising configuration. The build generates the tool detail pages, catalog links and sitemap from the enabled tool list.
+
+The development branch is `development/v6-ultimate`. The public website is [pdffun.link](https://pdffun.link/).
+
+## Optional Google sign-in and Super Admin
+
+The static preview runs without identity services. In a configured Cloudflare Worker, `npm run build -- --identity --private` activates the Account section on the workspace page. The Worker implements Google OpenID Connect code exchange with PKCE and nonce verification. An initial successful login registers the Google subject in D1. Sign-in sessions are hashed in D1 and use a secure, HttpOnly cookie. Super Admin access is checked server-side using explicitly configured Google subjects. Admin account changes are recorded in D1.
+
+For an authorized development setup, use `server/wrangler.example.toml`, initialize a development D1 database with `server/migrations/0001_identity.sql`, and configure the development HTTPS origin and Google OAuth **web** client. The Google OAuth redirect URI is the Worker origin plus `/auth/callback`. Set `GOOGLE_CLIENT_SECRET` as a Worker secret. Add verified Google subject IDs to `ADMIN_GOOGLE_SUBJECTS` to grant administrator access. The identity tests use local D1-compatible SQLite and signed test tokens. The Google consent screen and Cloudflare integration still need live validation.
+
+## Advertising configuration
+
+A public build can generate `ads.txt` by setting `ADSENSE_PUBLISHER_ID` to the publisher ID supplied by Google. The app loads no advertising scripts. Publisher verification, consent settings and live ad integration are separate from the development preview.

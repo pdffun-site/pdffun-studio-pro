@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import { generateKeyPair, SignJWT } from "jose";
+import { createWorker, verifyGoogle } from "../server/worker.mjs";
+
+const base = "https://preview.example.test";
+const schema = await readFile(new URL("../server/migrations/0001_identity.sql", import.meta.url), "utf8");
+const keys = await generateKeyPair("RS256");
+const audience = "test.apps.googleusercontent.com";
+
+function environment() {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(schema);
+  const DB = {
+    prepare(query) {
+      return {
+        bind(...args) {
+          const statement = sql.prepare(query);
+          return {
+            first: async () => statement.get(...args),
+            run: async () => ({ meta: statement.run(...args) }),
+          };
+        },
+        all: async () => ({ results: sql.prepare(query).all() }),
+      };
+    },
+    async batch(statements) {
+      sql.exec("BEGIN TRANSACTION");
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        sql.exec("COMMIT");
+        return results;
+      } catch (error) {
+        sql.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
+  return {
+    PUBLIC_ORIGIN: base, GOOGLE_CLIENT_ID: audience, GOOGLE_CLIENT_SECRET: "test-secret",
+    ADMIN_GOOGLE_SUBJECTS: "admin-123", DB,
+    ASSETS: { fetch: () => new Response("Static assets") },
+  };
+}
+
+function fakeGoogle(subject = "account-123") {
+  const requests = [];
+  const scope = { state: null, nonce: null, subject };
+  const worker = createWorker({
+    async exchange(url, options) {
+      requests.push({ url, params: options.body });
+      return Response.json({ id_token: await token(scope.subject, scope.nonce) });
+    },
+    verify: (encoded, client, nonce) => verifyGoogle(encoded, client, nonce, keys.publicKey),
+  });
+  return { worker, requests, scope };
+}
+
+function token(subject, nonce, claims = {}) {
+  return new SignJWT({ nonce, email_verified: true, email: "user@example.test", name: "Sample User", ...claims })
+    .setProtectedHeader({ alg: "RS256" }).setAudience(audience).setIssuer("https://accounts.google.com")
+    .setSubject(subject).setIssuedAt().setExpirationTime("5m").sign(keys.privateKey);
+}
+
+const cookiePart = header => header.split(";", 1)[0];
+function send(worker, env, path, options) {
+  return worker.fetch(new Request(base + path, options), env);
+}
+
+async function begin(google, env) {
+  const start = await send(google.worker, env, "/auth/google");
+  assert.equal(start.status, 303);
+  const location = new URL(start.headers.get("Location"));
+  assert.equal(location.origin, "https://accounts.google.com");
+  assert.equal(location.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(location.searchParams.get("redirect_uri"), base + "/auth/callback");
+  google.scope.state = location.searchParams.get("state");
+  google.scope.nonce = location.searchParams.get("nonce");
+  const privateCookie = start.headers.get("Set-Cookie");
+  assert.match(privateCookie, /HttpOnly; Secure; SameSite=Lax/);
+  return { state: google.scope.state, loginCookie: cookiePart(privateCookie), challenge: location.searchParams.get("code_challenge") };
+}
+
+async function signIn(google, env) {
+  const { state, loginCookie, challenge } = await begin(google, env);
+  const path = `/auth/callback?code=test&state=${state}`;
+  const callback = await send(google.worker, env, path, { headers: { cookie: loginCookie } });
+  assert.equal(callback.headers.get("Location"), "/studio");
+  const cookies = callback.headers.getSetCookie();
+  const session = cookies.find(value => value.startsWith("__Host-pdffun-session="));
+  assert.match(session, /HttpOnly; Secure; SameSite=Lax/);
+  const verifier = google.requests.at(-1).params.get("code_verifier");
+  const result = Buffer.from(await crypto.subtle.digest("SHA-256", Buffer.from(verifier))).toString("base64url");
+  assert.equal(result, challenge);
+  const replay = await send(google.worker, env, path, { headers: { cookie: loginCookie } });
+  assert.match(replay.headers.get("Location"), /login=failed/);
+  return cookiePart(session);
+}
+
+test("sign-up through verified Google login creates a session and blocks state replay", async () => {
+  const env = environment();
+  const google = fakeGoogle();
+  const cookie = await signIn(google, env);
+  const session = await send(google.worker, env, "/api/me", { headers: { cookie } });
+  assert.equal(session.status, 200);
+  assert.deepEqual(await session.json(), { email: "user@example.test", name: "Sample User", subject: "account-123", isAdmin: false });
+  const wrongState = await send(google.worker, env, "/auth/callback?state=wrong&code=test", { headers: { cookie } });
+  assert.match(wrongState.headers.get("Location"), /login=failed/);
+  assert.equal(google.requests.length, 1);
+});
+
+test("Google verification rejects an unverified email, a wrong nonce, or a wrong audience", async () => {
+  await assert.rejects(verifyGoogle(await token("account", "good", { email_verified: false }), audience, "good", keys.publicKey));
+  await assert.rejects(verifyGoogle(await token("account", "good"), audience, "bad", keys.publicKey));
+  await assert.rejects(verifyGoogle(await token("account", "good"), "other-client", "good", keys.publicKey));
+});
+
+test("admin requires a current session, a server allowlisted subject and same-origin mutation", async () => {
+  const env = environment();
+  const google = fakeGoogle();
+  const userCookie = await signIn(google, env);
+  assert.equal((await send(google.worker, env, "/admin")).status, 401);
+  assert.equal((await send(google.worker, env, "/admin", { headers: { cookie: userCookie } })).status, 403);
+  google.scope.subject = "admin-123";
+  const adminCookie = await signIn(google, env);
+
+  const request = origin => ({ method: "POST", headers: { cookie: adminCookie, origin },
+    body: new URLSearchParams({ subject: "account-123", action: "disable" }) });
+  assert.equal((await send(google.worker, env, "/api/admin/access", request("https://other.example.test"))).status, 403);
+  assert.equal((await send(google.worker, env, "/api/admin/access", request(base))).status, 303);
+  assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie: userCookie } })).status, 401);
+  const admin = await send(google.worker, env, "/admin", { headers: { cookie: adminCookie } });
+  assert.equal(admin.status, 200);
+  assert.equal(admin.headers.get("Cache-Control"), "no-store");
+  assert.match(await admin.text(), /disable · account-123/);
+});
+
+test("logout invalidates the stored session", async () => {
+  const env = environment();
+  const google = fakeGoogle();
+  const cookie = await signIn(google, env);
+  const logout = await send(google.worker, env, "/auth/logout", { method: "POST", headers: { origin: base, cookie } });
+  assert.equal(logout.status, 303);
+  assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie } })).status, 401);
+});

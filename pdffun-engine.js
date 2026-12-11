@@ -1,85 +1,68 @@
 /**
- * PDFFun Studio Pro — Core 46-Tool Client-Side Processing Engine
+ * PDFFun Studio Pro — Client-side PDF catalog and shared helpers
  * 100% Private, Zero Cloud Uploads, In-Browser WebAssembly & Web APIs
  */
 (function (window, document) {
   "use strict";
 
-  // =========================================================
-  // 1. FULL 46-TOOL DIRECTORY (Categorized for SEO & Navigation)
-  // =========================================================
   const TOOLS = [
     {id: "pdf-to-text", name: "PDF to Text", cat: "convert-from", accept: ".pdf", accent: "bg-rose-50 text-rose-700 border-rose-200", desc: "Extract selectable text from PDF into a TXT file."},
     {id: "bates-numbering", name: "Bates Numbering", cat: "organize", accept: ".pdf", accent: "bg-rose-50 text-rose-700 border-rose-200", desc: "Add sequential document identifiers to PDF pages."},
     {id: "add-header-footer", name: "Add PDF Header", cat: "organize", accept: ".pdf", accent: "bg-rose-50 text-rose-700 border-rose-200", desc: "Add a custom text header to every PDF page."},
-
-    // 1. Organize & Page Management (11)
-    { id: "merge-pdf", name: "Merge PDF", cat: "organize", accept: ".pdf", multiple: true, accent: "bg-rose-50 text-rose-600 border-rose-200", desc: "Combine multiple PDF documents into a single organized file in seconds." },
-    { id: "split-pdf", name: "Split PDF", cat: "organize", accept: ".pdf", accent: "bg-amber-50 text-amber-600 border-amber-200", desc: "Extract specific page ranges, odd/even pages, or split into separate PDFs." },
-    { id: "organize-pdf", name: "Organize PDF", cat: "organize", accept: ".pdf", accent: "bg-blue-50 text-blue-600 border-blue-200", desc: "Reorder, duplicate, interleave, or insert blank spacer pages with custom sequences." },
-    { id: "rotate-pdf", name: "Rotate PDF", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-600 border-indigo-200", desc: "Permanently rotate all or specific odd/even pages by 90°, 180°, or 270°." },
+    { id: "merge-pdf", name: "Merge PDF", cat: "organize", accept: ".pdf", multiple: true, accent: "bg-rose-50 text-rose-600 border-rose-200", desc: "Combine multiple PDF documents into a single organized file." },
+    { id: "split-pdf", name: "Split PDF", cat: "organize", accept: ".pdf", accent: "bg-amber-50 text-amber-600 border-amber-200", desc: "Save a selection of pages, ranges, or all odd or even pages as a new PDF." },
+    { id: "organize-pdf", name: "Organize PDF", cat: "organize", accept: ".pdf", accent: "bg-blue-50 text-blue-600 border-blue-200", desc: "Build a PDF in a custom page order, with optional repeated pages." },
+    { id: "rotate-pdf", name: "Rotate PDF", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-600 border-indigo-200", desc: "Permanently rotate all pages by 90°, 180°, or 270°." },
     { id: "crop-pdf", name: "Crop PDF", cat: "organize", accept: ".pdf", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Trim oversized margins uniformly from every page for cleaner printing." },
-    { id: "page-numbers", name: "Page Numbers", cat: "organize", accept: ".pdf", accent: "bg-cyan-50 text-cyan-700 border-cyan-200", desc: "Stamp clean page numbers at bottom-center, bottom-right, or top positions." },
-    { id: "add-watermark", name: "Add Watermark", cat: "organize", accept: ".pdf", accent: "bg-sky-50 text-sky-700 border-sky-200", desc: "Stamp custom diagonal or horizontal text watermarks with opacity control." },
+    { id: "page-numbers", name: "Page Numbers", cat: "organize", accept: ".pdf", accent: "bg-cyan-50 text-cyan-700 border-cyan-200", desc: "Stamp clean page numbers in a selected position." },
+    { id: "add-watermark", name: "Add Watermark", cat: "organize", accept: ".pdf", accent: "bg-sky-50 text-sky-700 border-sky-200", desc: "Stamp custom text across the center of each page." },
     { id: "edit-pdf", name: "Add PDF Text", cat: "organize", accept: ".pdf", accent: "bg-emerald-50 text-emerald-700 border-emerald-200", desc: "Add a text note to the first page; does not edit existing text." },
-    { id: "pdf-forms", name: "PDF Form Builder", cat: "organize", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Insert real interactive clickable AcroForm fillable text fields and checkboxes." },
     { id: "visual-page-deleter", name: "Delete PDF Pages", cat: "organize", accept: ".pdf", accent: "bg-red-50 text-red-700 border-red-200", desc: "Remove pages by page number." },
     { id: "resize-pdf", name: "Resize PDF Pages", cat: "organize", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Fit pages to A4 or Letter; interactive features may be lost." },
-
-    // 2. Convert to PDF (6)
-    { id: "jpg-to-pdf", name: "JPG to PDF", cat: "convert-to", accept: "image/jpeg,image/png,.jpg,.jpeg,.png", multiple: true, accent: "bg-amber-50 text-amber-600 border-amber-200", desc: "Convert JPG or PNG photos into a crisp multi-page PDF document." },
-    { id: "word-to-pdf", name: "WORD to PDF", cat: "convert-to", accept: ".docx,.txt", accent: "bg-blue-50 text-blue-700 border-blue-200", desc: "Convert Word (.docx) or plain text files into clean typeset PDF pages." },
-    { id: "powerpoint-to-pdf", name: "POWERPOINT to PDF", cat: "convert-to", accept: ".pptx,.txt", accent: "bg-orange-50 text-orange-700 border-orange-200", desc: "Convert PowerPoint (.pptx) decks into crisp widescreen 16:9 PDF slides." },
-    { id: "excel-to-pdf", name: "EXCEL to PDF", cat: "convert-to", accept: ".xlsx,.xls,.csv", accent: "bg-emerald-50 text-emerald-700 border-emerald-200", desc: "Convert Excel (.xlsx) and CSV spreadsheets into clean landscape PDF tables." },
-    { id: "html-to-pdf", name: "HTML to PDF", cat: "convert-to", accept: ".html,.htm,.txt", accent: "bg-rose-50 text-rose-600 border-rose-200", desc: "Parse HTML code or webpages into clean structured PDF documents with styling." },
-    { id: "scan-to-pdf", name: "Scan to PDF", cat: "convert-to", accept: "image/*,.jpg,.jpeg,.png", multiple: true, accent: "bg-violet-50 text-violet-600 border-violet-200", desc: "Frame mobile camera receipts and ID scans onto uniform A4 sheets." },
-
-    // 3. Convert from PDF (6)
-    { id: "pdf-to-jpg", name: "PDF to JPG", cat: "convert-from", accept: ".pdf", accent: "bg-yellow-50 text-yellow-700 border-yellow-200", desc: "Render any PDF page into a high-DPI JPG image." },
+    { id: "jpg-to-pdf", name: "JPG to PDF", cat: "convert-to", input: "image", accept: "image/jpeg,image/png,.jpg,.jpeg,.png", multiple: true, accent: "bg-amber-50 text-amber-600 border-amber-200", desc: "Convert JPG or PNG photos into a crisp multi-page PDF document." },
+    { id: "pdf-to-jpg", name: "PDF to JPG", cat: "convert-from", accept: ".pdf", accent: "bg-yellow-50 text-yellow-700 border-yellow-200", desc: "Export all PDF pages as individual JPG images in a ZIP." },
     { id: "pdf-to-png", name: "PDF Page to PNG", cat: "convert-from", accept: ".pdf", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Export a selected PDF page as PNG." },
-    { id: "pdf-to-word", name: "PDF to WORD", cat: "convert-from", accept: ".pdf", accent: "bg-blue-50 text-blue-600 border-blue-200", desc: "Extract PDF text into an editable Microsoft Word (.doc) document." },
     { id: "pdf-to-powerpoint", name: "PDF Text to PowerPoint", cat: "convert-from", accept: ".pdf", accent: "bg-orange-50 text-orange-600 border-orange-200", desc: "Export extracted text into slides; original layout is not preserved." },
-    { id: "pdf-to-excel", name: "PDF to EXCEL", cat: "convert-from", accept: ".pdf", accent: "bg-green-50 text-green-700 border-green-200", desc: "Extract tabular PDF rows directly into a real Excel (.xlsx) workbook." },
     { id: "pdf-to-markdown", name: "PDF to Markdown", cat: "convert-from", accept: ".pdf", accent: "bg-purple-50 text-purple-700 border-purple-200", desc: "Export PDF headings and paragraphs into clean Markdown (.md)." },
-
-    // 4. Optimize, Repair & OCR (4)
     { id: "compress-pdf", name: "Lossless PDF Rewrite", cat: "optimize", accept: ".pdf", accent: "bg-green-50 text-green-600 border-green-200", desc: "Try to reduce file size using PDF object streams." },
     { id: "compress-target", name: "Compress PDF to Target Size", cat: "optimize", accept: ".pdf", accent: "bg-emerald-50 text-emerald-700 border-emerald-200", desc: "Attempt a target size by rasterizing pages; quality and selectable text may be lost." },
-    { id: "repair-pdf", name: "PDF Structure Rewrite", cat: "optimize", accept: ".pdf", accent: "bg-lime-50 text-lime-700 border-lime-200", desc: "Rewrite a readable PDF; severely damaged files may fail." },
     { id: "ocr-pdf", name: "PDF OCR to Text", cat: "optimize", accept: ".pdf", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Extract recognized text from the first three PDF pages." },
-
-    // 5. Security, Stamping & Review (6)
-    { id: "unlock-pdf", name: "Unlock PDF", cat: "security", accept: ".pdf", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Rebuild an unrestricted local copy by clearing printing & copying restrictions." },
-    { id: "protect-pdf", name: "Classification Stamp", cat: "security", accept: ".pdf", accent: "bg-red-50 text-red-600 border-red-200", desc: "Add a classification text stamp; does not encrypt." },
-    { id: "sign-pdf", name: "Sign PDF / eSign", cat: "security", accept: ".pdf", accent: "bg-indigo-50 text-indigo-600 border-indigo-200", desc: "Attach a timestamped electronic signature verification certificate block." },
-    { id: "draw-esign", name: "Hand-Drawn eSign", cat: "security", accept: ".pdf", accent: "bg-rose-50 text-rose-700 border-rose-200", desc: "Draw your real signature with mouse or touchscreen and stamp it onto any page." },
-    { id: "redact-pdf", name: "Redact PDF", cat: "security", accept: ".pdf", accent: "bg-slate-100 text-slate-900 border-slate-300", desc: "Permanently cover sensitive regions with solid black redaction bars." },
-    { id: "compare-pdf", name: "Compare PDF", cat: "security", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Diff two PDF versions page-by-page and generate an audit comparison report." },
-
-    // 6. AI & Smart Document Intelligence (5)
-    { id: "chat-with-pdf", name: "Chat with PDF", cat: "ai", accept: ".pdf", accent: "bg-purple-50 text-purple-700 border-purple-200", desc: "Ask questions to any PDF and get cited [Page X] answers + complete Q&A export." },
     { id: "ai-summarizer", name: "Extractive PDF Summary", cat: "ai", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Create a heuristic summary of document text." },
-    { id: "translate-pdf", name: "Translate PDF Text", cat: "ai", accept: ".pdf", accent: "bg-sky-50 text-sky-700 border-sky-200", desc: "Translate extracted text using an external service with consent." },
-    { id: "pdf-to-audio", name: "PDF to Audio Reader", cat: "ai", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Listen to any PDF read aloud with adjustable voice speed (0.75x–2x) & script export." },
-    { id: "workflows", name: "Automated Workflows", cat: "ai", accept: ".pdf", multiple: true, accent: "bg-rose-50 text-rose-700 border-rose-200", desc: "Chain Merge + Watermark + Page Numbers in a single automated browser run." },
-
-    // 7. Free Generators & High-Demand Tools (8)
-    { id: "barcode-generator", name: "Barcode & QR Code PDF Maker", cat: "generators", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Generate printable Code128, EAN13 barcodes and 2D QR codes on ready-to-print PDF sheets." },
-    { id: "extract-images", name: "PDF Pages to Image ZIP", cat: "generators", accept: ".pdf", accent: "bg-amber-50 text-amber-700 border-amber-200", desc: "Render up to ten PDF pages as JPG images in a ZIP." },
-    { id: "invoice-generator", name: "Invoice & Receipt Maker", cat: "generators", accept: ".pdf", accent: "bg-emerald-50 text-emerald-800 border-emerald-200", desc: "Generate clean professional PDF invoices with auto tax, subtotals, and client details." },
+    { id: "barcode-generator", name: "Barcode & QR Code PDF Maker", cat: "generators", accept: "", input: "none", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Generate printable Code128, EAN13 barcodes and 2D QR codes on ready-to-print PDF sheets." },
+    { id: "invoice-generator", name: "Invoice & Receipt Maker", cat: "generators", accept: "", input: "none", accent: "bg-emerald-50 text-emerald-800 border-emerald-200", desc: "Generate clean professional PDF invoices with auto tax, subtotals, and client details." },
     { id: "flatten-pdf", name: "Flatten PDF Forms", cat: "generators", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Flatten interactive form fields; not secure redaction." },
-    { id: "pdf-grayscale", name: "PDF to Grayscale", cat: "generators", accept: ".pdf", accent: "bg-slate-100 text-slate-800 border-slate-300", desc: "Convert color PDFs to crisp black & white ink-saver mode for printing." },
-    { id: "pdf-dark-mode", name: "PDF Dark Mode", cat: "generators", accept: ".pdf", accent: "bg-zinc-900 text-amber-300 border-zinc-700", desc: "Invert bright white pages into Eye-Care Charcoal, OLED Black, or Night Sepia." },
-    { id: "nup-pdf", name: "N-Up Handout Maker", cat: "generators", accept: ".pdf", accent: "bg-cyan-50 text-cyan-700 border-cyan-200", desc: "Place 2-in-1 or 4-in-1 slides per A4 sheet with crisp grid borders for student handouts." },
-    { id: "metadata-scrubber", name: "Remove Common PDF Metadata", cat: "generators", accept: ".pdf", accent: "bg-amber-50 text-amber-700 border-amber-200", desc: "Remove common document metadata fields, not all hidden content." }
-  ].filter(t => ["add-header-footer", "add-watermark", "ai-summarizer", "barcode-generator", "bates-numbering", "compress-pdf", "compress-target", "crop-pdf", "edit-pdf", "extract-images", "flatten-pdf", "invoice-generator", "jpg-to-pdf", "merge-pdf", "metadata-scrubber", "ocr-pdf", "organize-pdf", "page-numbers", "pdf-to-jpg", "pdf-to-markdown", "pdf-to-png", "pdf-to-powerpoint", "pdf-to-text", "protect-pdf", "repair-pdf", "resize-pdf", "rotate-pdf", "scan-to-pdf", "split-pdf", "visual-page-deleter"].includes(t.id) && !["extract-images", "scan-to-pdf", "repair-pdf", "protect-pdf"].includes(t.id));
+    { id: "metadata-scrubber", name: "Remove Common PDF Metadata", cat: "security", accept: ".pdf", accent: "bg-amber-50 text-amber-700 border-amber-200", desc: "Remove common document metadata fields, not all hidden content." },
+    { id: "reverse-pdf", name: "Reverse PDF Pages", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Reverse the page order of a PDF." },
+    { id: "interleave-pdfs", name: "Interleave PDFs", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Alternate pages across multiple PDFs, retaining any pages left over.", multiple: true },
+    { id: "split-pages-zip", name: "PDF Pages to ZIP", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Save every page as an individual PDF in a single ZIP archive." },
+    { id: "insert-blank-pages", name: "Insert Blank PDF Pages", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Insert a matching blank sheet after each page you specify." },
+    { id: "duplicate-pages", name: "Duplicate PDF Pages", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Repeat each selected page directly after its original." },
+    { id: "two-up-pdf", name: "Two-Up PDF Handout", cat: "organize", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", desc: "Place two PDF pages side by side on each landscape A4 sheet." },
+    { id: "blank-pdf", name: "Blank PDF Maker", cat: "generators", accept: "", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Create a blank PDF using a chosen page size, orientation and page count.", input: "none" },
+    { id: "text-to-pdf", name: "Text File to PDF", cat: "convert-to", accept: ".txt,text/plain", accent: "bg-cyan-50 text-cyan-700 border-cyan-200", desc: "Typeset a plain text file into a downloadable PDF.", input: "text" },
+    { id: "combine-text-files", name: "Combine Text Files", cat: "generators", accept: ".txt,text/plain", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Join several text files with filename headings in one TXT output.", input: "text", multiple: true },
+    { id: "normalize-text", name: "Clean Text Whitespace", cat: "generators", accept: ".txt,text/plain", accent: "bg-teal-50 text-teal-700 border-teal-200", desc: "Trim line endings and collapse repeated spaces and blank lines in a text file.", input: "text" },
+    { id: "pdf-to-json", name: "PDF Text to JSON", cat: "convert-from", accept: ".pdf", accent: "bg-amber-50 text-amber-700 border-amber-200", desc: "Export selectable text and page numbers as structured JSON." },
+    { id: "pdf-to-html", name: "PDF Text to HTML", cat: "convert-from", accept: ".pdf", accent: "bg-amber-50 text-amber-700 border-amber-200", desc: "Turn selectable text into a standalone HTML reading document grouped by page." },
+    { id: "pdf-to-webp", name: "PDF Page to WebP", cat: "convert-from", accept: ".pdf", accent: "bg-amber-50 text-amber-700 border-amber-200", desc: "Render one page to a WebP image suitable for the web." },
+    { id: "pdf-grayscale", name: "Grayscale PDF", cat: "optimize", accept: ".pdf", accent: "bg-emerald-50 text-emerald-700 border-emerald-200", desc: "Create a grayscale copy as page images. Selectable text is removed." },
+    { id: "pdf-invert-colors", name: "Invert PDF Colors", cat: "optimize", accept: ".pdf", accent: "bg-emerald-50 text-emerald-700 border-emerald-200", desc: "Create a color-inverted copy for dark reading. Selectable text is removed." },
+    { id: "rasterize-pdf", name: "Rasterize PDF Pages", cat: "security", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Create a new PDF from rendered page images, without copying interactive objects." },
+    { id: "pdf-page-report", name: "PDF Page Size Report", cat: "security", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "List each page’s visible dimensions, orientation and rotation in CSV." },
+    { id: "pdf-metadata-report", name: "PDF Metadata Report", cat: "security", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Inspect document properties such as title, author and creation date." },
+    { id: "pdf-link-report", name: "PDF Link Report", cat: "security", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "List link annotation destinations and the pages where they appear." },
+    { id: "pdf-form-report", name: "PDF Form Report", cat: "security", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "List field names and types without exporting the entered values." },
+    { id: "pdf-safety-report", name: "PDF Security Inspection", cat: "security", accept: ".pdf", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Check for document actions, JavaScript indicators, attachments and forms." },
+    { id: "file-checksum", name: "File SHA-256 Checksum", cat: "security", accept: "", accent: "bg-violet-50 text-violet-700 border-violet-200", desc: "Generate a SHA-256 fingerprint of any file for integrity comparisons.", input: "any" },
+    { id: "compare-pdf-text", name: "Compare PDF Text", cat: "ai", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Compare selectable text page by page and report changed or missing text.", multiple: true },
+    { id: "pdf-text-statistics", name: "PDF Text Statistics", cat: "ai", accept: ".pdf", accent: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200", desc: "Count selectable words and characters per page and across the document." },
+  ];
 
   // Application Global State
   const state = {
     activeToolId: "merge-pdf",
     uploadedFiles: [],
     uploadedPdfBytes: null,
-    secondaryPdfBytes: null,
     outputBytes: null,
     outputBlob: null,
     outputFilename: "output.pdf",
@@ -87,11 +70,6 @@
     previewPageNum: 1,
     previewTotalPages: 0,
     currentRenderTask: null,
-    chatHistory: [],
-    visualPages: [],
-    sigDataUrl: null,
-    audioPagesText: "",
-    audioUtterance: null
   };
 
   // Helper Utilities
@@ -180,22 +158,63 @@
     return new Uint8Array(await doc.save());
   }
 
-  async function createSampleMultiPagePdf(title = "PDFFun Studio Pro Sample Document") {
-    const body = `Welcome to PDFFun Studio Pro — 100% Private In-Browser Document Engine.\n\nKey Advantages:\n• Zero Cloud Uploads: Files never leave your local browser RAM.\n• Blazing Fast: Processed using WebAssembly and Web Standards.\n• Complete Utility Suite: 46 Pro Tools with unlimited access & zero paywalls.\n\nSample Section 1: Financial & Legal Compliance\nAll document operations comply with modern privacy regulations including GDPR, HIPAA, and CCPA.\n\nSample Section 2: Technical Specifications\nStandard PDF ISO 32000-1 document stream with active text layers, standard typography, and clean metadata.`;
-    return await createTextPdf(title, body);
+  async function createSampleMultiPagePdf(title = "PDFFun Studio Pro Sample Document", withForm = false) {
+    const { PDFDocument, StandardFonts } = window.PDFLib;
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const paragraphs = [
+      "This is a sample document for testing PDF tools. The first page includes enough selectable text to illustrate how the document preview, text extraction and downloadable reports work in the browser.",
+      "The second page demonstrates page management. Try reversing the pages, selecting a range, applying page numbers or exporting each page as an image without uploading this document.",
+      "The third page can be used to check page deletion and rotation. Each page is labeled so its position is easy to verify after applying a tool."
+    ];
+    for (const [index, paragraph] of paragraphs.entries()) {
+      const page = doc.addPage([480, 620]);
+      page.drawText(sanitizeWinAnsi(title), { x: 35, y: 568, size: 17, font });
+      page.drawText(`Sample page ${index + 1}`, { x: 35, y: 530, size: 13, font });
+      page.drawText(wrapText(paragraph, 67).join("\n"), { x: 35, y: 480, size: 11, lineHeight: 17, font });
+    }
+    if (withForm) {
+      const field = doc.getForm().createTextField("sample-note");
+      field.setText("Example form value");
+      field.addToPage(doc.getPage(0), { x: 35, y: 350, width: 185, height: 30 });
+    }
+    return doc.save({ useObjectStreams: false });
   }
 
-  async function extractPagesTextFromBytes(pdfBytes) {
-    const copy = cloneBytes(pdfBytes);
-    const pdf = await window.pdfjsLib.getDocument({ data: copy }).promise;
-    const out = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const p = await pdf.getPage(i);
-      const content = await p.getTextContent();
-      const txt = content.items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
-      out.push({ pageNum: i, text: txt });
+  function openPdf(pdfBytes) {
+    if (!window.pdfjsLib) throw Error("The PDF renderer could not load. Reload the page.");
+    const vendor = new URL("/vendor/pdfjs/", location.origin);
+    return window.pdfjsLib.getDocument({
+      data: cloneBytes(pdfBytes),
+      cMapUrl: new URL("cmaps/", vendor).href,
+      standardFontDataUrl: new URL("standard_fonts/", vendor).href,
+      wasmUrl: new URL("wasm/", vendor).href,
+      iccUrl: new URL("iccs/", vendor).href,
+      isEvalSupported: false,
+      enableXfa: false,
+    });
+  }
+
+  async function withPdf(pdfBytes, run) {
+    const task = openPdf(pdfBytes);
+    try {
+      return await run(await task.promise);
+    } finally {
+      await task.destroy();
     }
-    return out;
+  }
+
+  async function extractPagesTextFromBytes(pdfBytes, limit = Infinity) {
+    return withPdf(pdfBytes, async (pdf) => {
+      const pages = [];
+      for (let pageNum = 1; pageNum <= Math.min(pdf.numPages, limit); pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        const text = content.items.map(item => item.str || "").join(" ").replace(/\s+/g, " ").trim();
+        pages.push({ pageNum, text });
+      }
+      return pages;
+    });
   }
 
   // Statistical NLP Summarizer
@@ -232,23 +251,6 @@
     return { summary, keywords, wordCount, readTime };
   }
 
-  // Neural Translation Helper
-  async function translateTextOnline() { throw Error("Translation is disabled."); }
-
-  // Presets
-  window.updateProtectPreset = function (val) {
-    const inp = document.getElementById("optProtectBanner");
-    if (!inp) return;
-    const presets = {
-      confidential: "CONFIDENTIAL — INTERNAL USE ONLY",
-      restricted: "RESTRICTED — DO NOT DISTRIBUTE",
-      topsecret: "TOP SECRET / CLASSIFIED",
-      privileged: "LEGAL PRIVILEGED & PRIVATE",
-      custom: inp.value
-    };
-    if (presets[val]) inp.value = presets[val];
-  };
-
   // Export to global scope
   window.PDFFun = {
     TOOLS,
@@ -263,7 +265,8 @@
     createSampleMultiPagePdf,
     extractPagesTextFromBytes,
     extractSmartSummary,
-    translateTextOnline
+    openPdf,
+    withPdf
   };
 
 })(window, document);

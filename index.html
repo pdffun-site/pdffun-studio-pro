@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>PDFFun Studio Pro — 26 Free Online PDF Tools (Browser-based)</title>
+<title>PDFFun Studio Pro — Free PDF Tools (Browser-based)</title>
 <meta content="Free browser-based PDF tools: merge, split, rotate, watermark, OCR text extraction, image conversion and more. No account required." name="description"/>
 <meta content="free online pdf tools, merge pdf, compress pdf to 200kb, ocr pdf online,  barcode pdf generator, voice reader, private pdf tools" name="keywords"/>
 <meta content="index, follow, max-image-preview:large, max-snippet:-1" name="robots"/>
@@ -15,14 +15,14 @@
 <meta content="website" property="og:type"/>
 <meta content="https://pdffun.link/" property="og:url"/>
 <meta content="PDFFun Studio Pro" property="og:site_name"/>
-<meta content="PDFFun Studio Pro — 26 Free Online PDF Tools (Browser Tools)" property="og:title"/>
+<meta content="PDFFun Studio Pro — Free PDF Tools (Browser Tools)" property="og:title"/>
 <meta content="Merge, split, compress, extract text, OCR and create barcodes for free." property="og:description"/>
 <meta content="https://pdffun.link/icon.svg" property="og:image"/>
 <!-- Twitter / X Card Tags -->
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="https://pdffun.link/" name="twitter:url"/>
-<meta content="PDFFun Studio Pro — 26 Free Online PDF Tools" name="twitter:title"/>
-<meta content="26 browser-native PDF utilities with local processing for most tools and zero daily limits." name="twitter:description"/>
+<meta content="PDFFun Studio Pro — Free PDF Tools" name="twitter:title"/>
+<meta content="Free PDF tools with local document processing." name="twitter:description"/>
 <meta content="https://pdffun.link/icon.svg" name="twitter:image"/>
 <!-- Schema.org WebApplication Structured Data for Google Rich Snippets -->
 <script type="application/ld+json">
@@ -35,23 +35,14 @@
     "operatingSystem": "All",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "publisher": { "@type": "Organization", "name": "PDFFun Studio Pro", "url": "https://pdffun.link/", "email": "contact@pdffun.link" },
-    "description": "26 free, private client-side PDF tools including merge, split, target compression, OCR to text and barcode generation."
+    "description": "Free, private client-side PDF tools including merge, split, target compression, OCR to text and barcode generation."
   }
   </script>
 <!-- Tailwind CSS & Custom Stylesheet -->
 <link rel="stylesheet" href="/utilities.css">
 <link href="./pdffun-styles.css" rel="stylesheet"/>
 <!-- Core Client-Side Engines -->
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link href="/manifest.json" rel="manifest"/><link href="/icon-192.png" rel="apple-touch-icon"/><script defer="" src="/install-app.js"></script><link rel="stylesheet" href="/v6.css"><script defer src="/v6-ui.js"></script><link rel="stylesheet" href="/hybrid.css"><script defer src="/hybrid.js"></script></head>
+<link href="/manifest.json" rel="manifest"/><link href="/icon-192.png" rel="apple-touch-icon"/><script defer="" src="/install-app.js"></script><link rel="stylesheet" href="/v6.css"><script defer src="/locale.js"></script><script defer src="/v6-ui.js"></script><link rel="stylesheet" href="/hybrid.css"><script defer src="/hybrid.js"></script></head>
 <body class="hybrid-home bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
 <!-- Toast Notification -->
 <div class="fixed bottom-5 right-5 z-[100] hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-2xl border border-slate-700 flex items-center gap-2.5" id="toastBanner">
@@ -65,74 +56,105 @@
 <span>Install PDFFun App on your phone for quick access to PDF tools!</span>
 </div>
 <div class="flex items-center gap-2">
-<button class="px-3 py-1 rounded-lg bg-white text-rose-700 hover:bg-rose-50 text-xs font-extrabold cursor-pointer transition" onclick="window.installPwaApp()" type="button">Install App</button>
-<button class="opacity-75 hover:opacity-100" onclick="document.getElementById('pwaInstallBanner').classList.add('hidden')" type="button">✕</button>
+<button class="px-3 py-1 rounded-lg bg-white text-rose-700 hover:bg-rose-50 text-xs font-extrabold cursor-pointer transition" id="installButton" type="button">Install App</button>
+<button class="opacity-75 hover:opacity-100" id="dismissInstall" aria-label="Dismiss install banner" type="button">✕</button>
 </div>
 </div>
-<section id="hero" class="premium-hero"><div class="hero-copy"><span class="eyebrow">THE DOCUMENT STUDIO / FREE TO USE</span><h1>Less paperwork.<br><em>More possibilities.</em></h1><p>Everything you need to work with PDFs, in one beautifully simple workspace. No account required.</p><div class="hero-search"><span aria-hidden="true">⌕</span><input id="searchInput" oninput="filterTools(this.value)" placeholder="Find a tool, e.g. merge PDF" aria-label="Search tools" type="search"/></div><div class="hero-trust"> <span>✓ Free access</span><span>✓ No forced watermark</span><span>✓ Browser processing</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="paper paper-back"></div><div class="paper paper-front"><div class="paper-label">PDF <span>✳</span></div><div class="paper-title">Your work.<br>Your way.</div><div class="paper-line"></div><div class="paper-line short"></div><div class="paper-bottom">DOCUMENT STUDIO <b>01</b></div></div><div class="float-chip chip-one">↗ &nbsp; Convert</div><div class="float-chip chip-two">✓ &nbsp; Ready to go</div></div></section>
-<section class="hybrid-bento" aria-label="Tool collections"><button onclick="hybridCategory('organize')"><span class="bento-icon" data-symbol="merge-pdf"></span><strong>PDF Studio</strong><small>Organize your documents</small></button><button onclick="hybridCategory('convert-from')"><span class="bento-icon" data-symbol="pdf-to-jpg"></span><strong>Convert Studio</strong><small>Change file formats</small></button><button onclick="hybridCategory('optimize')"><span class="bento-icon" data-symbol="compress-pdf"></span><strong>Optimize</strong><small>Compress and extract text</small></button><button onclick="hybridCategory('generators')"><span class="bento-icon" data-symbol="barcode-generator"></span><strong>Create</strong><small>Barcodes and more</small></button></section><!-- Main Tools Grid Section -->
-<main class="max-w-[1380px] mx-auto px-4 sm:px-6 py-10 flex-1">
-<div class="section-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Explore your toolkit.</h2></div><span class="section-note">Free access · No account needed</span></div><!-- Category Tabs -->
-<div class="flex flex-wrap items-center justify-center gap-2 mb-8">
-<button class="cat-pill active px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white border border-slate-900 shadow-xs cursor-pointer" onclick="setCategoryFilter('all')">All tools</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('organize')">Organize</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('convert-to')">Convert to PDF</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('convert-from')">Convert from PDF</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('optimize')">Compress &amp; OCR</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('security')">Security</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('ai')">AI &amp; Smart</button>
-<button class="cat-pill px-4 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer" onclick="setCategoryFilter('generators')">Barcodes &amp; More</button>
-</div>
+<section id="hero" class="premium-hero">
+  <div class="hero-copy">
+    <h1><span data-i18n="titleStart">Your PDF workspace.</span><br><em data-i18n="titleEnd">On your device.</em></h1>
+    <p data-i18n="heroDescription">Organize, convert and inspect documents in a browser-based studio.</p>
+    <div class="hero-search">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>
+      <input id="searchInput" data-i18n-placeholder="searchPlaceholder" data-i18n-label="search" placeholder="Search tools, e.g. merge PDF" aria-label="Search PDF tools" type="search">
+    </div>
+    <div class="hero-trust">
+      <span data-i18n="free">Free to use</span><span data-i18n="local">Local file processing</span><span data-i18n="watermark">No forced watermark</span>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="hero-grid"></div><div class="hero-orbit"></div><div class="hero-orbit hero-orbit-small"></div>
+    <div class="doc-layer doc-layer-back"></div><div class="doc-layer doc-layer-mid"></div>
+    <div class="doc-layer doc-layer-front">
+      <span class="doc-file-icon" data-symbol="blank-pdf"></span>
+      <span class="doc-tag">PDF</span><div class="doc-line"></div><div class="doc-line doc-line-short"></div>
+      <div class="doc-block"></div><div class="doc-line doc-line-bottom"></div>
+    </div>
+    <span class="doc-float doc-float-top" data-symbol="merge-pdf"></span>
+    <span class="doc-float doc-float-bottom" data-symbol="metadata-scrubber"></span>
+  </div>
+</section>
+<main id="tool-library">
+  <section class="quick-studios" aria-label="Tool collections">
+    <button type="button" data-filter="organize"><span data-symbol="organize-pdf"></span><strong data-i18n="organize">Organize</strong></button>
+    <button type="button" data-filter="convert-from"><span data-symbol="pdf-to-jpg"></span><strong data-i18n="convert-from">Convert from PDF</strong></button>
+    <button type="button" data-filter="optimize"><span data-symbol="compress-pdf"></span><strong data-i18n="optimize">Compress &amp; OCR</strong></button>
+    <button type="button" data-filter="security"><span data-symbol="pdf-safety-report"></span><strong data-i18n="security">Security</strong></button>
+  </section>
+  <div class="section-heading"><h2 data-i18n="toolLibrary">Tool library</h2><span id="toolCount" class="tool-count" aria-live="polite"></span></div>
+  <div class="category-list" aria-label="Filter tools">
+    <button type="button" class="cat-pill" data-filter="all" data-i18n="all" aria-pressed="true">All tools</button>
+    <button type="button" class="cat-pill" data-filter="organize" data-i18n="organize" aria-pressed="false">Organize</button>
+    <button type="button" class="cat-pill" data-filter="convert-to" data-i18n="convert-to" aria-pressed="false">Convert to PDF</button>
+    <button type="button" class="cat-pill" data-filter="convert-from" data-i18n="convert-from" aria-pressed="false">Convert from PDF</button>
+    <button type="button" class="cat-pill" data-filter="optimize" data-i18n="optimize" aria-pressed="false">Compress &amp; OCR</button>
+    <button type="button" class="cat-pill" data-filter="security" data-i18n="security" aria-pressed="false">Security</button>
+    <button type="button" class="cat-pill" data-filter="ai" data-i18n="ai" aria-pressed="false">Analyze</button>
+    <button type="button" class="cat-pill" data-filter="generators" data-i18n="generators" aria-pressed="false">Create</button>
+  </div>
 <!-- Interactive Workspace (Hidden until tool is selected) -->
 <div class="hidden mb-12 bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden" id="toolWorkspaceView">
 <div class="p-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-50/70">
 <div class="flex items-center gap-3.5">
 <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0" id="activeToolIcon"></div>
 <div>
-<h2 class="text-lg font-black text-slate-900" id="activeToolTitle">Tool Title</h2>
+<h2 class="text-lg font-black text-slate-900" id="activeToolTitle" tabindex="-1">Tool Title</h2>
 <p class="text-xs text-slate-600 max-w-xl" id="activeToolDesc">Tool description goes here.</p>
 </div>
 </div>
-<button class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer" onclick="document.getElementById('toolWorkspaceView').classList.add('hidden')" type="button">✕ Close Workspace</button>
+<div class="workspace-actions">
+  <button class="utility-link" id="favoriteTool" type="button" aria-pressed="false">Save to favorites</button>
+  <button class="utility-link" id="closeWorkspace" type="button" data-i18n="close">Close</button>
+</div>
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
 <!-- Controls Column -->
 <div class="lg:col-span-5 p-6 space-y-5">
 <!-- Upload Box -->
-<div class="border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-2xl p-6 text-center bg-slate-50/50 transition">
-<input class="hidden" id="primaryFileInput" onchange="window.handlePrimaryFileSelect(event)" type="file"/>
+<div id="fileDropZone" class="border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-2xl p-6 text-center bg-slate-50/50 transition">
+<input class="hidden" id="primaryFileInput" type="file"/>
 <div class="w-12 h-12 mx-auto rounded-2xl bg-white shadow-xs border border-slate-200 flex items-center justify-center text-xl mb-3">📄</div>
-<label class="inline-block px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer transition shadow-xs" for="primaryFileInput">Select Document</label>
-<p class="text-[11px] text-slate-500 mt-2 font-medium">Or drag &amp; drop files here directly</p>
+<button class="file-picker" id="selectDocument" data-i18n="selectFiles" type="button">Select files</button>
+<p class="text-[11px] text-slate-500 mt-2 font-medium" data-i18n="drop">Or drop files here</p>
 </div>
 <div class="space-y-1.5" id="uploadedFilesList"></div>
 <!-- Dynamic Options Container -->
 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200" id="toolOptionsContainer"></div>
 <!-- Action Buttons -->
 <div class="flex gap-2 pt-2">
-<button class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm" id="processBtn" onclick="window.runActiveTool()" type="button">⚡ Run Tool</button>
-<button class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition" onclick="window.loadSampleForActiveTool()" type="button">Try Sample</button>
+<button class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm" id="processBtn" data-i18n="run" type="button">Run tool</button>
+<button class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition" id="sampleBtn" data-i18n="sample" type="button">Try sample</button>
 </div>
-<div class="text-[11px] font-semibold text-slate-500 text-center" id="toolStatusText"></div>
+<div class="text-[11px] font-semibold text-slate-500 text-center" id="toolStatusText" role="status" aria-live="polite"></div>
 </div>
 <!-- Preview & Output Column -->
 <div class="lg:col-span-7 flex flex-col bg-slate-50/30">
 <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-white">
 <div class="flex items-center gap-2">
-<span class="text-xs font-extrabold text-slate-800">Live Browser Preview</span>
-<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" id="previewPageCounter">1 / 1</span>
+<span class="text-xs font-extrabold text-slate-800" data-i18n="preview">Preview</span>
+<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600" id="previewPageCounter">0 / 0</span>
 </div>
 <div class="flex items-center gap-1.5">
-<button class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer" onclick="window.changePreviewPage(-1)" type="button">Prev</button>
-<button class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer" onclick="window.changePreviewPage(1)" type="button">Next</button>
-<button class="ml-2 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition disabled:opacity-50" disabled="" id="downloadBtn" onclick="window.triggerDownload()" type="button">⬇️ Download Result</button>
+<button class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer" id="previewPrev" type="button">Prev</button>
+<button class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer" id="previewNext" type="button">Next</button>
+<button class="ml-2 px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition disabled:opacity-50" disabled="" id="downloadBtn" data-i18n="download" type="button">Download</button>
 </div>
 </div>
 <div class="hidden p-4 border-b border-slate-200 bg-sky-50/50" id="interactiveSpecialPanel"></div>
 <div class="preview-canvas-wrap p-6 min-h-[460px] flex items-center justify-center overflow-auto flex-1">
 <div class="text-center max-w-xs text-slate-400" id="previewEmptyState">
 <div class="text-3xl mb-2">📑</div>
-<p class="text-xs font-semibold">Select a file or click Try Sample to inspect live PDF output</p>
+<p class="text-xs font-semibold" data-i18n="emptyPreview">Select a file or try a sample to see a preview.</p>
 </div>
 <canvas class="hidden max-w-full rounded-xl shadow-lg border border-slate-300 bg-white" id="pdfPreviewCanvas"></canvas>
 <div class="hidden w-full max-h-[480px] overflow-y-auto bg-white p-5 rounded-2xl border border-slate-300 text-xs font-mono whitespace-pre-wrap leading-relaxed shadow-sm" id="textPreviewBox"></div>
@@ -148,7 +170,7 @@
 <div class="max-w-[1380px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
 <div class="text-center md:text-left">
 <div class="font-extrabold text-slate-900 text-sm">PDFFun Studio Pro</div>
-<p class="mt-1">Browser-based, Client-Side Document Processing Engine • External services disclosed</p>
+<p class="mt-1">Files are processed on this device.</p>
 </div>
 <div class="flex flex-wrap items-center justify-center gap-4 font-semibold text-slate-700">
 <a class="hover:text-rose-600" href="/organize-pdf">Organize PDF</a>
@@ -160,59 +182,12 @@
 </div>
 </div>
 </footer>
+<script src="/vendor/libraries.js"></script>
 <script src="./pdffun-engine.js"></script>
+<script src="/studio.js"></script>
+<script src="./pdffun-extra.js"></script>
 <script src="./pdffun-app.js"></script>
-<script>
-    let currentCategory = "all";
-
-    function renderToolsGrid(category = "all", searchQuery = "") {
-      const grid = document.getElementById("toolsGrid");
-      if (!grid || !window.PDFFun) return;
-
-      const q = searchQuery.toLowerCase().trim();
-      const filtered = window.PDFFun.TOOLS.filter((t) => {
-        const matchesCat = category === "all" || t.cat === category;
-        const matchesQuery = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.id.includes(q);
-        return matchesCat && matchesQuery;
-      });
-
-      grid.innerHTML = filtered.length ? filtered.map((t) => `
-        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.selectTool('${t.id}')}" onclick="window.selectTool('${t.id}')" data-tool-id="${t.id}" data-category="${t.cat}" class="tool-card group bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-rose-400 cursor-pointer flex flex-col justify-between shadow-xs">
-          <div>
-            <div class="w-10 h-10 rounded-xl border flex items-center justify-center mb-3.5 transition group-hover:scale-105 ${t.accent}">
-              ${window.hybridIcon(t.id)}
-            </div>
-            <h3 class="font-extrabold text-sm text-slate-900 group-hover:text-rose-600 transition flex items-center gap-1.5">${t.name}</h3>
-            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">${t.desc}</p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-400 group-hover:text-rose-600 transition">
-            <span>${({organize:"Organize", "convert-to":"Convert", "convert-from":"Convert", optimize:"Optimize", security:"Privacy", ai:"Smart", generators:"Create"})[t.cat] || "PDF"}</span>
-            <span>Open ↗</span>
-          </div>
-        </div>
-      `).join("") : `<p class="empty-tools">No matching tools. Try a different search.</p>`;
-    }
-
-    function setCategoryFilter(cat) {
-      currentCategory = cat;
-      document.querySelectorAll(".cat-pill").forEach((btn) => {
-        btn.classList.remove("bg-slate-900", "text-white");
-        btn.classList.add("bg-white", "text-slate-700");
-      });
-      const active = [...document.querySelectorAll(".cat-pill")].find(b=>b.getAttribute("onclick")===`setCategoryFilter('${cat}')`);
-      if (!active) { renderToolsGrid(cat, document.getElementById("searchInput")?.value || ""); return; }
-      active.classList.remove("bg-white", "text-slate-700");
-      active.classList.add("bg-slate-900", "text-white");
-      renderToolsGrid(cat, document.getElementById("searchInput")?.value || "");
-    }
-
-    function filterTools(val) {
-      renderToolsGrid(currentCategory, val);
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      renderToolsGrid();
-    });
-  </script>
+<script type="module" src="/pdf-renderer.js"></script>
+<script defer src="/index-ui.js"></script>
 </body>
 </html>

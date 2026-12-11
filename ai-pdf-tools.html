@@ -1,123 +1,25 @@
-<!DOCTYPE html>
-
-<html class="scroll-smooth" lang="en">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Free PDF Summary Tool | PDFFun</title>
-<meta content="Create an extractive PDF text summary locally without a paid AI API." name="description"/>
-<meta content="pdf summary, extractive summary, free pdf tools" name="keywords"/>
-<meta content="index, follow" name="robots"/>
-<link href="https://pdffun.link/ai-pdf-tools" rel="canonical"/>
-<link href="./icon.svg" rel="icon" type="image/svg+xml"/>
-<meta content="website" property="og:type"/>
-<meta content="https://pdffun.link/ai-pdf-tools" property="og:url"/>
-<meta content="Free AI PDF Tools — Chat, Summarize, Translate &amp; Voice Reader" property="og:title"/>
-<meta content="Extractive PDF summaries in your browser." property="og:description"/>
-<link href="/utilities.css" rel="stylesheet"/>
-<link href="./pdffun-styles.css" rel="stylesheet">
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<link href="/manifest.json" rel="manifest"/><link href="/icon-192.png" rel="apple-touch-icon"/><script defer="" src="/install-app.js"></script><link href="/v6.css" rel="stylesheet"/><script defer="" src="/v6-ui.js"></script></link><link rel="stylesheet" href="/hybrid.css"><script defer src="/hybrid.js"></script></head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased premium-inner">
-<div class="fixed bottom-5 right-5 z-[100] hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-2xl border border-slate-700 flex items-center gap-2.5" id="toastBanner">
-<span id="toastIcon">⚡</span>
-<span id="toastText">Ready</span>
-</div>
-<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-<div class="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-<a class="flex items-center gap-2.5 group cursor-pointer shrink-0" href="/">
-<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
-<svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M13 2L4.5 13.5h6L9.5 22 19.5 10h-6L13 2z"></path></svg>
-</span>
-<div class="text-lg font-extrabold tracking-tight text-slate-900">PDFFun <span class="text-purple-600">AI Studio</span></div>
-</a>
-<nav class="hidden md:flex items-center gap-1 text-xs font-bold text-slate-700">
-<a class="px-3 py-2 rounded-xl hover:bg-slate-100 transition" href="/">All Tools</a>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-100 transition" href="/organize-pdf">Organize</a>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-100 transition" href="/convert-pdf">Convert</a>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-100 transition" href="/compress-ocr">Compress &amp; OCR</a>
-<a class="px-3 py-2 rounded-xl bg-purple-50 text-purple-700 font-extrabold" href="/ai-pdf-tools">AI &amp; Smart</a>
-<a class="px-3 py-2 rounded-xl hover:bg-slate-100 transition" href="/generator-tools">Barcode &amp; More</a>
-</nav>
-<a class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold" href="/">Open Full Studio</a>
-</div>
-</header>
-<section class="bg-gradient-to-b from-white to-slate-50 border-b border-slate-200 py-10">
-<div class="max-w-[1200px] mx-auto px-4 sm:px-6 text-center">
-<span class="text-xs font-extrabold text-purple-600 uppercase tracking-widest">SMART DOCUMENT INTELLIGENCE</span>
-<h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1.5">Free PDF Text Summary</h1>
-<p class="text-xs sm:text-sm text-slate-600 mt-2 max-w-2xl mx-auto font-medium">Generate an extractive summary of selectable PDF text without an AI API.</p>
-</div>
-</section>
-<main class="max-w-[1380px] mx-auto px-4 sm:px-6 py-8 flex-1">
-<!-- Workspace View -->
-<div class="hidden mb-10 bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden" id="toolWorkspaceView">
-<div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-200 flex items-center justify-center" id="activeToolIcon"></div>
-<div>
-<h2 class="text-base font-extrabold text-slate-900" id="activeToolTitle">Tool</h2>
-<p class="text-xs text-slate-500" id="activeToolDesc"></p>
-</div>
-</div>
-<button class="px-3 py-1 rounded-lg border text-xs font-bold text-slate-600" onclick="document.getElementById('toolWorkspaceView').classList.add('hidden')" type="button">✕ Close</button>
-</div>
-<div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-<div class="lg:col-span-5 p-6 space-y-4">
-<div class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center bg-slate-50">
-<input class="hidden" id="primaryFileInput" onchange="window.handlePrimaryFileSelect(event)" type="file"/>
-<label class="inline-block px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold cursor-pointer" for="primaryFileInput">Choose File</label>
-<p class="text-[11px] text-slate-500 mt-1">Or drag &amp; drop here</p>
-</div>
-<div id="uploadedFilesList"></div>
-<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200" id="toolOptionsContainer"></div>
-<div class="flex gap-2">
-<button class="flex-1 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-bold" id="processBtn" onclick="window.runActiveTool()" type="button">⚡ Analyze Document</button>
-<button class="px-3 py-2.5 rounded-xl bg-slate-100 text-xs font-bold" onclick="window.loadSampleForActiveTool()" type="button">Sample</button>
-</div>
-<div class="text-[11px] text-slate-500 text-center" id="toolStatusText"></div>
-</div>
-<div class="lg:col-span-7 flex flex-col bg-slate-50/40">
-<div class="p-3.5 border-b border-slate-200 flex items-center justify-between bg-white">
-<span class="text-xs font-bold text-slate-800">Preview &amp; Results</span>
-<div class="flex items-center gap-1.5">
-<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100" id="previewPageCounter">1 / 1</span>
-<button class="ml-2 px-3.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold disabled:opacity-50" disabled="" id="downloadBtn" onclick="window.triggerDownload()" type="button">⬇️ Download Result</button>
-</div>
-</div>
-<div class="hidden p-4 border-b border-slate-200 bg-purple-50/50" id="interactiveSpecialPanel"></div>
-<div class="preview-canvas-wrap p-5 min-h-[380px] flex items-center justify-center overflow-auto flex-1">
-<div class="text-center text-slate-400 text-xs font-semibold" id="previewEmptyState">Select file to inspect</div>
-<canvas class="hidden max-w-full rounded-lg shadow-sm border bg-white" id="pdfPreviewCanvas"></canvas>
-<div class="hidden w-full max-h-[380px] overflow-y-auto bg-white p-4 rounded-xl border text-xs font-mono whitespace-pre-wrap" id="textPreviewBox"></div>
-</div>
-</div>
-</div>
-</div>
-<!-- AI Tools Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="aiToolsGrid"></div>
-</main>
-<footer class="bg-white border-t border-slate-200 py-8 text-xs text-slate-500 text-center">
-<p>PDFFun Studio Pro • Browser-based In-Browser AI Document Intelligence Engine</p>
-</footer>
-<script src="./pdffun-engine.js"></script>
-<script src="./pdffun-app.js"></script>
-<script>
-    window.addEventListener("DOMContentLoaded", () => {
-      const grid = document.getElementById("aiToolsGrid");
-      const aiTools = window.PDFFun.TOOLS.filter((t) => t.cat === "ai");
-      grid.innerHTML = aiTools.map((t) => `
-        <div onclick="window.selectTool('${t.id}')" class="tool-card bg-white rounded-2xl p-5 border border-slate-200 hover:border-purple-400 cursor-pointer flex flex-col justify-between shadow-xs">
-          <div>
-            <div class="w-10 h-10 rounded-xl border flex items-center justify-center mb-3 ${t.accent}">🤖</div>
-            <h3 class="font-bold text-sm text-slate-900">${t.name}</h3>
-            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${t.desc}</p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-purple-600">Open Tool →</div>
-        </div>
-      `).join("");
-    });
-  </script>
-<footer style="padding:24px;text-align:center"><a href="/tools">Browse free PDF tools</a> · <a href="/legal">Privacy and terms</a></footer></body>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyze PDF | PDFFun Studio Pro</title>
+  <meta name="description" content="Summarize document text and compare or measure its contents.">
+  <link rel="canonical" href="https://pdffun.link/ai-pdf-tools">
+  <link rel="icon" href="/icon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/v6.css">
+  <link rel="stylesheet" href="/hybrid.css">
+  <script defer src="/locale.js"></script>
+  <script defer src="/v6-ui.js"></script>
+  <script defer src="/install-app.js"></script>
+</head>
+<body class="premium-inner">
+  <main>
+    <h1>Analyze PDF</h1>
+    <p>Summarize document text and compare or measure its contents.</p>
+    <ul class="directory-list"><!-- tools --></ul>
+    <a class="utility-link" href="/tools">View the full tool directory</a>
+  </main>
+</body>
 </html>

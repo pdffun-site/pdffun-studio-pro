@@ -1,1 +1,6 @@
-(()=>{let promptEvent; const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;}); window.addEventListener('appinstalled',()=>{promptEvent=null;document.getElementById('pdffun-install')?.remove();}); document.addEventListener('DOMContentLoaded',()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);if(standalone())return;const b=document.createElement('button');b.id='pdffun-install';b.textContent='Install PDFFun App';b.style.cssText='position:fixed;bottom:16px;right:16px;z-index:9999;background:#be123c;color:white;padding:12px 18px;border:0;border-radius:12px;font:600 14px system-ui;cursor:pointer';b.onclick=async()=>{if(promptEvent){await promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;}else alert('Android Chrome: menu > Install app or Add to Home screen. iPhone Safari: Share > Add to Home Screen.');};document.body.append(b);});})();
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("PWA registration failed:", error.message));
+  });
+})();
