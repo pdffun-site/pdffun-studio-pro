@@ -9,9 +9,11 @@
 - [x] Verify offline PDF output and navigation cache handling in Chromium.
 - [x] Add development-only GitHub Actions for regression and dependency auditing. Check the run result separately.
 - [ ] Complete production performance and Core Web Vitals verification.
-- [ ] Complete full localization for 20+ languages, including Arabic and Urdu with RTL. The workspace account and analytics controls currently support English, Spanish and French.
+- [x] Add right-to-left rendering and 53 shared interface translations for Arabic and Urdu, plus localized names for eight common tools.
+- [ ] Complete 20+ languages, including the remaining Arabic and Urdu tool names, descriptions, tool-specific controls, help and legal pages.
 - [ ] Build and install-test an Android APK with Android SDK tooling.
-- [ ] Complete the dependency advisory review and resolve any findings.
+- [x] Run the production-dependency advisory audit at moderate severity or higher. GitHub Actions passed this check on the development branch.
+- [ ] Review development dependency advisories and repeat the audit before release.
 - [ ] Verify public indexing and live AdSense readiness with the intended hosting and publisher settings.
 
 ## Private rollout

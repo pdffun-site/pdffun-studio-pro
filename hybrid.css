@@ -224,3 +224,6 @@ body { background: var(--page) !important; color: var(--ink); }
 }
 .studio-account h2 { margin: 0; font-size: 1.12rem; }
 .studio-account #studioAuthStatus { flex: 1 1 15rem; color: var(--muted); }
+
+html[dir="rtl"] :is(.hero-copy, .section-heading, .tool-card, .studio-page) { text-align: start; }
+html[dir="rtl"] :is(.hero-copy h1, .section-heading h2, .tool-card h3, .studio-page h1) { letter-spacing: normal; }
