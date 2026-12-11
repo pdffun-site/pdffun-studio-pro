@@ -86,6 +86,18 @@
     "remove-blank-pdf-pages": ["Eliminar páginas en blanco", "Supprimer les pages blanches"],
     "export-pdf-bookmarks": ["Exportar marcadores de PDF", "Exporter les signets PDF"],
     "pdf-contact-sheet": ["Crear hoja de miniaturas PDF", "Créer une planche de vignettes PDF"],
+    "expand-pdf-margins": ["Ampliar márgenes de PDF", "Agrandir les marges PDF"],
+    "pad-pdf-page-count": ["Completar el número de páginas", "Compléter le nombre de pages"],
+    "group-pdf-orientation": ["Agrupar páginas por orientación", "Grouper les pages par orientation"],
+    "split-pdf-batches": ["Dividir PDF en lotes", "Diviser un PDF en lots"],
+    "split-pdf-bookmarks": ["Dividir PDF por marcadores", "Diviser un PDF par signets"],
+    "reset-pdf-form": ["Borrar campos de formulario PDF", "Vider les champs de formulaire PDF"],
+    "overlay-pdf-letterhead": ["Aplicar membrete a PDF", "Appliquer un papier à en-tête PDF"],
+    "lined-paper-pdf": ["Papel pautado imprimible", "Papier ligné imprimable"],
+    "graph-paper-pdf": ["Papel cuadriculado imprimible", "Papier quadrillé imprimable"],
+    "csv-to-pdf": ["Convertir tabla CSV a PDF", "Convertir un tableau CSV en PDF"],
+    "image-to-webp": ["Convertir JPG o PNG a WebP", "Convertir JPG ou PNG en WebP"],
+    "photo-grid-pdf": ["Crear hoja de contactos fotográfica", "Créer une planche-contact photo"],
   };
 
   const key = "pdffun-locale";

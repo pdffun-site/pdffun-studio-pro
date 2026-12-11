@@ -68,6 +68,18 @@
     { id: "remove-blank-pdf-pages", name: "Remove Blank PDF Pages", cat: "organize", desc: "Remove pages that render as nearly pure white while keeping other pages intact.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
     { id: "export-pdf-bookmarks", name: "Export PDF Bookmarks", cat: "convert-from", desc: "Export bookmark titles, nesting depth and resolved page numbers as JSON.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
     { id: "pdf-contact-sheet", name: "PDF Thumbnail Contact Sheet", cat: "convert-from", desc: "Create one PNG overview of the first 24 PDF pages.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "expand-pdf-margins", name: "Expand PDF Margins", cat: "organize", desc: "Add white space around each edge of every page. The result is an image-based PDF.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "pad-pdf-page-count", name: "Pad PDF Page Count", cat: "organize", desc: "Append blank pages so the page count is a multiple you choose.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "group-pdf-orientation", name: "Group PDF Pages by Orientation", cat: "organize", desc: "Sort portrait, landscape, and square pages into separate PDFs in one ZIP.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "split-pdf-batches", name: "Split PDF into Batches", cat: "organize", desc: "Split consecutive pages into equally sized PDF batches and download them as a ZIP.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "split-pdf-bookmarks", name: "Split PDF at Bookmarks", cat: "organize", desc: "Create one PDF per section using page destinations of top-level bookmarks.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "reset-pdf-form", name: "Clear PDF Form Fields", cat: "organize", desc: "Clear supported editable form fields while preserving the interactive form.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200" },
+    { id: "overlay-pdf-letterhead", name: "Apply PDF Letterhead", cat: "organize", desc: "Place the first page of a second PDF behind every page of the first PDF. The output is image-based.", accept: ".pdf", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", multiple: true },
+    { id: "lined-paper-pdf", name: "Printable Lined Paper", cat: "generators", desc: "Generate an A4 writing sheet with adjustable line spacing.", accept: "", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", input: "none" },
+    { id: "graph-paper-pdf", name: "Printable Graph Paper", cat: "generators", desc: "Generate an A4 square grid with adjustable spacing.", accept: "", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", input: "none" },
+    { id: "csv-to-pdf", name: "CSV Table to PDF", cat: "convert-to", desc: "Create a printable table from a comma-separated file. Column headers repeat on each landscape page.", accept: ".csv,text/csv", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", input: "text" },
+    { id: "image-to-webp", name: "JPG or PNG to WebP", cat: "convert-to", desc: "Encode a JPG or PNG image as WebP with adjustable quality.", accept: ".jpg,.jpeg,.png", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", input: "image" },
+    { id: "photo-grid-pdf", name: "Photo Contact Sheet PDF", cat: "convert-to", desc: "Arrange up to six photos per printable A4 page with consistent spacing.", accept: ".jpg,.jpeg,.png", accent: "bg-indigo-50 text-indigo-700 border-indigo-200", input: "image", multiple: true },
   ];
 
   // Application Global State

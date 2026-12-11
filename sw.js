@@ -1,7 +1,7 @@
 const CACHE = "pdffun-pro-__BUILD_HASH__";
 const CORE = [
   "/", "/tools", "/hybrid.css", "/hybrid.js", "/v6.css", "/v6-ui.js",
-  "/pdffun-styles.css", "/utilities.css", "/pdffun-engine.js", "/pdffun-extra.js", "/pdffun-advanced.js", "/pdffun-app.js",
+  "/pdffun-styles.css", "/utilities.css", "/pdffun-engine.js", "/pdffun-extra.js", "/pdffun-advanced.js", "/pdffun-print.js", "/pdffun-app.js",
   "/locale.js", "/index-ui.js", "/studio.js", "/studio",
   "/pdf-renderer.js", "/vendor/pdfjs/pdf.min.mjs", "/vendor/pdfjs/pdf.worker.min.mjs",
   "/vendor/libraries.js", "/install-app.js", "/manifest.json", "/icon.svg",

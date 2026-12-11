@@ -251,7 +251,8 @@
         A: { S: name("URI"), URI: PDFString.of("https://example.com/") } });
       page.node.addAnnot(doc.context.register(annotation));
     }
-    if (id === "export-pdf-bookmarks") {
+    if (id === "group-pdf-orientation") doc.getPage(1).setRotation(window.PDFLib.degrees(90));
+    if (id === "export-pdf-bookmarks" || id === "split-pdf-bookmarks") {
       const root = doc.context.register(doc.context.obj({ Type: name("Outlines") }));
       const entry = doc.context.register(doc.context.obj({ Title: PDFString.of("Sample chapter"), Parent: root,
         Dest: [doc.getPage(1).ref, name("Fit")] }));

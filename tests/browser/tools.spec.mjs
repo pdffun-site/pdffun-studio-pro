@@ -56,7 +56,33 @@ for (const tool of tools) {
         "reverse-pdf": 3, "interleave-pdfs": 6, "duplicate-pages": 4, "insert-blank-pages": 4,
         "two-up-pdf": 2, "blank-pdf": 1, "pdf-booklet": 2, "pdf-poster": 4, "remove-blank-pdf-pages": 3, "pdf-grayscale": 3, "pdf-invert-colors": 3, "rasterize-pdf": 3,
       };
+      Object.assign(counts, { "expand-pdf-margins": 3, "pad-pdf-page-count": 4, "reset-pdf-form": 3,
+        "overlay-pdf-letterhead": 3, "lined-paper-pdf": 1, "graph-paper-pdf": 1, "csv-to-pdf": 1, "photo-grid-pdf": 1 });
       if (counts[tool.id]) expect(doc.getPageCount()).toBe(counts[tool.id]);
+      if (tool.id === "expand-pdf-margins") expect(doc.getPage(0).getSize()).toEqual({ width: 528, height: 668 });
+      if (tool.id === "pad-pdf-page-count") {
+        expect(doc.getPage(3).getSize()).toEqual(doc.getPage(2).getSize());
+        expect(doc.getPage(3).node.Contents()).toBeUndefined();
+      }
+      if (tool.id === "reset-pdf-form") expect(doc.getForm().getTextField("sample-note").getText()).toBeUndefined();
+      if (tool.id === "csv-to-pdf") {
+        const text = await page.evaluate(async () => (await window.PDFFun.extractPagesTextFromBytes(window.PDFFun.state.outputBytes))[0].text);
+        expect(text).toContain("Paper, white");
+        expect(text).toContain('Pencil "Fine"');
+      }
+      if (["graph-paper-pdf", "lined-paper-pdf", "overlay-pdf-letterhead", "photo-grid-pdf"].includes(tool.id)) {
+        const metrics = await page.evaluate(() => window.PDFFun.withPdf(window.PDFFun.state.outputBytes, async result => {
+          const ops = window.pdfjsLib.OPS;
+          const { fnArray } = await (await result.getPage(1)).getOperatorList();
+          return {
+            paths: fnArray.filter(op => op === ops.constructPath).length,
+            images: fnArray.filter(op => [ops.paintImageXObject, ops.paintImageXObjectRepeat, ops.paintInlineImageXObject].includes(op)).length,
+          };
+        }));
+        if (tool.id === "graph-paper-pdf") expect(metrics.paths).toBeGreaterThan(70);
+        else if (tool.id === "lined-paper-pdf") expect(metrics.paths).toBe(34);
+        else expect(metrics.images).toBe(2);
+      }
       if (tool.id === "edit-pdf-metadata") {
         expect(doc.getTitle()).toBe("Updated title");
         expect(doc.getAuthor()).toBe("PDFFun user");
@@ -94,6 +120,20 @@ for (const tool of tools) {
       if (tool.id === "compress-target") expect(bytes.length).toBeLessThanOrEqual(200 * 1024);
     } else if (name.endsWith(".pptx") || name.endsWith(".zip")) {
       const zip = await JSZip.loadAsync(bytes);
+      const expectedArchives = {
+        "group-pdf-orientation": { "portrait.pdf": 2, "landscape.pdf": 1 },
+        "split-pdf-batches": { "pages-1-2.pdf": 2, "pages-3-3.pdf": 1 },
+        "split-pdf-bookmarks": { "section-1.pdf": 1, "section-2.pdf": 2 },
+      };
+      if (expectedArchives[tool.id]) {
+        const expected = expectedArchives[tool.id];
+        expect(Object.keys(zip.files)).toEqual(Object.keys(expected));
+        for (const [file, count] of Object.entries(expected)) {
+          const member = await PDFDocument.load(await zip.file(file).async("uint8array"));
+          expect(member.getPageCount()).toBe(count);
+          if (file === "landscape.pdf") expect(member.getPage(0).getRotation().angle).toBe(90);
+        }
+      }
       if (tool.id === "extract-pdf-attachments") {
         expect(Object.keys(zip.files)).toEqual(["1-sample.txt"]);
         expect(await zip.file("1-sample.txt").async("string")).toBe("PDFFun sample attachment");
@@ -116,6 +156,13 @@ for (const tool of tools) {
       }
     } else if (name.endsWith(".webp")) {
       expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
+      if (tool.id === "image-to-webp") {
+        const pixels = await page.evaluate(async () => {
+          const bitmap = await createImageBitmap(window.PDFFun.state.outputBlob);
+          try { return [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
+        });
+        expect(pixels).toEqual([640, 420]);
+      }
     } else if (name.endsWith(".json")) {
       const data = JSON.parse(bytes.toString());
       if (tool.id === "export-pdf-bookmarks") expect(data.bookmarks).toEqual([{ title: "Sample chapter", depth: 0, page: 2 }]);
