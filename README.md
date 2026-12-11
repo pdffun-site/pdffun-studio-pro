@@ -16,6 +16,8 @@ npm run test:browser
 
 To test with an existing Chromium executable, set `PDFFUN_CHROMIUM` to its path. The browser test command serves `dist/` on an ephemeral local test process. `npm run build -- --private` sets the generated HTML and robots policy to noindex and omits advertising configuration. The build generates the tool detail pages, catalog links and sitemap from the enabled tool list.
 
+Public builds generate canonical URLs, sharing metadata, structured data and the sitemap for the indexable pages. The build reports duplicate titles, descriptions or URLs. Private builds emit noindex directives and a robots block, and omit the public sitemap and sharing metadata.
+
 The development branch is `development/v6-ultimate`. The public website is [pdffun.link](https://pdffun.link/).
 
 ## Optional Google sign-in and Super Admin

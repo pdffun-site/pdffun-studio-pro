@@ -109,13 +109,20 @@ test("admin requires a current session, a server allowlisted subject and same-or
   assert.match(await admin.text(), /disable · account-123/);
 });
 
-test("logout invalidates the stored session", async () => {
+test("logout deletes the stored session and revokes Super Admin access", async () => {
   const env = environment();
-  const google = fakeGoogle();
+  const google = fakeGoogle("admin-123");
   const cookie = await signIn(google, env);
+  const sessionCount = async () => (await env.DB.prepare("SELECT COUNT(*) AS count FROM sessions").bind().first()).count;
+  assert.equal(await sessionCount(), 1);
+  assert.equal((await send(google.worker, env, "/admin", { headers: { cookie } })).status, 200);
+
   const logout = await send(google.worker, env, "/auth/logout", { method: "POST", headers: { origin: base, cookie } });
   assert.equal(logout.status, 303);
+  assert.match(logout.headers.get("Set-Cookie"), /Max-Age=0/);
+  assert.equal(await sessionCount(), 0);
   assert.equal((await send(google.worker, env, "/api/me", { headers: { cookie } })).status, 401);
+  assert.equal((await send(google.worker, env, "/admin", { headers: { cookie } })).status, 401);
 });
 
 test("Google exchange rejection records only an allowlisted reason", async t => {

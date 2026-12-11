@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
+import { renderSeo, renderSitemap, robotsPolicy } from "../scripts/seo.mjs";
 
 const repo = { window: {}, document: { addEventListener() {} } };
 for (const file of ["pdffun-engine.js", "pdffun-extra.js", "pdffun-advanced.js", "pdffun-print.js", "pdffun-workflows.js", "pdffun-publishing.js", "hybrid.js"]) {
@@ -41,15 +42,53 @@ test("built HTML has no missing local references or unknown tool links", async (
   }
 });
 
-test("all catalog tools are in the sitemap and have self-consistent canonicals", async () => {
+test("the sitemap matches indexable canonicals and every tool describes a free web application", async () => {
   const sitemap = await readFile("dist/sitemap.xml", "utf8");
-  for (const { id } of tools) {
-    const url = `https://pdffun.link/tool-${id}`;
-    assert.ok(sitemap.includes(`<loc>${url}</loc>`), id);
-    const html = await readFile(`dist/tool-${id}.html`, "utf8");
-    assert.ok(html.includes(`href="${url}" rel="canonical"`), id);
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  const canonicals = [];
+  const labels = new Map(tools.map(tool => [`tool-${tool.id}.html`, tool.name]));
+
+  for (const [file, html] of htmlPages) {
+    if (["studio.html", "404.html"].includes(file)) {
+      assert.match(html, /name="robots" content="noindex,nofollow"/);
+      assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json/);
+      continue;
+    }
+    const url = file === "index.html" ? "https://pdffun.link/" : `https://pdffun.link/${file.slice(0, -5)}`;
+    canonicals.push(url);
+    assert.deepEqual([...html.matchAll(/<link href="([^"]+)" rel="canonical">/g)].map(match => match[1]), [url]);
+    assert.ok(html.includes(`property="og:url" content="${url}"`));
+    assert.equal([...html.matchAll(/property="og:title"/g)].length, 1);
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    if (labels.has(file)) {
+      const app = data["@graph"].find(node => node["@type"] === "WebApplication");
+      assert.equal(app.name, labels.get(file));
+      assert.equal(app.url, url);
+      assert.equal(app.isAccessibleForFree, true);
+      assert.equal(app.offers.price, 0);
+      const crumbs = data["@graph"].find(node => node["@type"] === "BreadcrumbList");
+      assert.deepEqual(crumbs.itemListElement.map(item => item.item), ["https://pdffun.link/", "https://pdffun.link/tools", url]);
+    }
   }
-  assert.ok(!sitemap.includes("/studio</loc>"));
+  assert.equal(urls.length, 109);
+  assert.deepEqual(urls, canonicals.sort());
+});
+
+test("private metadata removes public discovery tags and emits one noindex directive", () => {
+  for (const [file, html] of htmlPages) {
+    const output = renderSeo(html, file, { privateBuild: true });
+    assert.equal(output.canonical, undefined);
+    assert.equal([...output.html.matchAll(/name="robots"/g)].length, 1);
+    assert.match(output.html, /name="robots" content="noindex,nofollow"/);
+    assert.doesNotMatch(output.html, /rel="canonical"|property="og:|name="twitter:|application\/ld\+json/);
+  }
+  assert.equal(robotsPolicy(true), "User-agent: *\nDisallow: /\n");
+});
+
+test("the SEO build rejects missing and duplicate page metadata", () => {
+  assert.throws(() => renderSeo("<head><title>Sample</title></head>", "sample.html", {}), /needs a title and description/);
+  const first = { title: "First", description: "Sample", canonical: "https://example.test/first" };
+  assert.throws(() => renderSitemap([first, { ...first, title: "Second", canonical: "https://example.test/second" }]), /Duplicate SEO description/);
 });
 
 test("HTML enforces same-origin scripts and avoids inline event handlers", () => {

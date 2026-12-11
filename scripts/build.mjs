@@ -3,6 +3,7 @@ import { build } from "esbuild";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
+import { escapeHTML, renderSeo, renderSitemap, robotsPolicy } from "./seo.mjs";
 
 const dist = resolve("dist");
 const vendor = resolve(dist, "vendor");
@@ -10,7 +11,6 @@ const pdf = "node_modules/pdfjs-dist";
 const ocr = "node_modules/tesseract.js";
 const privateBuild = process.argv.includes("--private");
 const identityBuild = process.argv.includes("--identity");
-const origin = "https://pdffun.link";
 const adPublisher = privateBuild ? "" : process.env.ADSENSE_PUBLISHER_ID || "";
 if (adPublisher && !/^pub-\d{16}$/.test(adPublisher)) {
   throw Error("ADSENSE_PUBLISHER_ID must be a Google publisher ID (pub- plus 16 digits).");
@@ -50,9 +50,6 @@ await Promise.all(vendorFiles.map(([source, target]) => cp(source, resolve(vendo
 const browser = { window: {}, document: {} };
 runInNewContext(await readFile("pdffun-engine.js", "utf8"), browser);
 const tools = browser.window.PDFFun.TOOLS;
-const escapeHTML = value => value.replace(/[&<>"']/g, char => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-})[char]);
 const toolLinks = selected => selected.map(tool =>
   `<li><a href="/tool-${tool.id}">${escapeHTML(tool.name)}</a><p>${escapeHTML(tool.desc)}</p></li>`
 ).join("\n");
@@ -88,35 +85,34 @@ for (const tool of tools) {
 
 const pages = (await readdir(dist)).filter(file => file.endsWith(".html"));
 const policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'";
-await Promise.all(pages.map(async file => {
+const toolsByFile = new Map(tools.map(tool => [`tool-${tool.id}.html`, tool]));
+const pageMetadata = await Promise.all(pages.map(async file => {
   const path = resolve(dist, file);
   let html = await readFile(path, "utf8");
   if (!identityBuild && file === "studio.html") {
     html = html.replace(/\s*<section id="studioAccount"[\s\S]*?<\/section>/, "");
   }
   const metadata = `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
-    (privateBuild ? '<meta name="robots" content="noindex,nofollow">' : '') +
     (identityBuild && file === "studio.html" ? '<meta name="pdffun-identity" content="enabled">' : '');
   html = html.replace(/<head>/i, `<head>${metadata}`);
   if (!html.includes('/locale.js') && html.includes('/v6-ui.js')) {
     html = html.replace(/<script[^>]*src="\/v6-ui.js"/, match => `<script defer src="/locale.js"></script>${match}`);
   }
-  await writeFile(path, html);
+  const seo = renderSeo(html, file, { privateBuild, tool: toolsByFile.get(file) });
+  await writeFile(path, seo.html);
+  return seo;
 }));
-const publicPages = pages.filter(file => !["404.html", "studio.html"].includes(file));
-const routes = publicPages.map(file => file === "index.html" ? "/" : `/${file.slice(0, -5)}`).sort();
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(route => `<url><loc>${origin}${route}</loc></url>`).join("\n")}\n</urlset>\n`;
-await writeFile(resolve(dist, "sitemap.xml"), sitemap);
-await writeFile(resolve(dist, "robots.txt"), privateBuild ? "User-agent: *\nDisallow: /\n" :
-  `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+const publicPages = pageMetadata.filter(page => page.canonical);
+if (!privateBuild) await writeFile(resolve(dist, "sitemap.xml"), renderSitemap(publicPages));
+await writeFile(resolve(dist, "robots.txt"), robotsPolicy(privateBuild));
 if (adPublisher) {
   await writeFile(resolve(dist, "ads.txt"), `google.com, ${adPublisher}, DIRECT, f08c47fec0942fa0\n`);
 }
 const stamp = createHash("sha256");
-for (const name of [...rootFiles, "package-lock.json", "scripts/build.mjs", "scripts/vendor.mjs"].sort()) {
+for (const name of [...rootFiles, "package-lock.json", "scripts/build.mjs", "scripts/seo.mjs", "scripts/vendor.mjs"].sort()) {
   stamp.update(await readFile(name));
 }
 stamp.update(JSON.stringify({ privateBuild, identityBuild }));
 const serviceWorker = await readFile("sw.js", "utf8");
 await writeFile(resolve(dist, "sw.js"), serviceWorker.replace("__BUILD_HASH__", stamp.digest("hex").slice(0, 16)));
-console.log(`Built ${pages.length} HTML pages and ${tools.length} tools into dist/.`);
+console.log(`Built ${pages.length} HTML pages and ${tools.length} tools into dist/ (${publicPages.length} indexable routes).`);
