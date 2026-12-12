@@ -61,3 +61,17 @@ if grep -Eq '^assets/site/(sw\.js|ads\.txt|sitemap\.xml|usage-catalog\.json)$' "
 fi
 sha256sum "$apk" > "$apk.sha256"
 cat "$apk.sha256"
+
+if [[ "${PDFFUN_ANDROID_INSTRUMENTATION:-0}" == 1 ]]; then
+  qa=dist-android/pdffun-emulator-qa.apk
+  mkdir -p "$tmp/qa-classes" "$tmp/qa-dex"
+  "$aapt" link -I "$platform" --manifest android/AndroidTestManifest.xml \
+    --min-sdk-version 26 --target-sdk-version 34 -o "$tmp/qa-unsigned.apk"
+  javac --release 8 -classpath "$platform" -d "$tmp/qa-classes" android/DocumentFlow.java
+  jar --create --file "$tmp/qa-classes.jar" -C "$tmp/qa-classes" .
+  "$tools/d8" --lib "$platform" --min-api 26 --output "$tmp/qa-dex" "$tmp/qa-classes.jar"
+  zip -jq "$tmp/qa-unsigned.apk" "$tmp/qa-dex/classes.dex"
+  "$tools/zipalign" -f 4 "$tmp/qa-unsigned.apk" "$tmp/qa-aligned.apk"
+  "$tools/apksigner" sign --ks "$tmp/test-key.jks" --ks-pass pass:android --key-pass pass:android \
+    --out "$qa" "$tmp/qa-aligned.apk"
+fi

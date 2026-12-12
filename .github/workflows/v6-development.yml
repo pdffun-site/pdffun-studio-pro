@@ -132,7 +132,7 @@ jobs:
   android-test-apk:
     if: github.ref == 'refs/heads/development/v6-ultimate'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -140,7 +140,30 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: bash scripts/build-android-test.sh
+      - name: Build the signed APK and separate emulator test runner
+        run: PDFFUN_ANDROID_INSTRUMENTATION=1 bash scripts/build-android-test.sh
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise Android file selection, export, and saving
+        uses: ReactiveCircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: bash scripts/test-android-emulator.sh
+      - name: Save emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdffun-emulator-evidence
+          path: dist-android/emulator/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: pdffun-android-offline-test
