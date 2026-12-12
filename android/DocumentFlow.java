@@ -106,7 +106,7 @@ public final class DocumentFlow extends Instrumentation {
             }
             if (fixture == null) continue;
             tapNode(fixture);
-            if (checkPage(loaded, 4_000)) return;
+            if (checkPage(loaded, 7_000)) return;
             if (isDocumentPicker()) {
                 AccessibilityNodeInfo open = waitNode("Open", 1_000);
                 if (open != null) {
@@ -115,7 +115,10 @@ public final class DocumentFlow extends Instrumentation {
                 }
             }
         }
-        dumpWindow(getUiAutomation().getRootInActiveWindow(), 0);
+        AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
+        android.util.Log.i("PDFFunEmulatorQA", "Picker retry exhausted. Active package: "
+            + (active == null ? "none" : active.getPackageName()));
+        dumpWindow(active, 0);
         throw new AssertionError("The selected PDF did not reach the app. State: "
             + evaluate("document.querySelector('#toolStatusText')?.textContent || document.title"));
     }

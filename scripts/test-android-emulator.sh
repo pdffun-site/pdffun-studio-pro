@@ -21,6 +21,9 @@ doc.addPage().drawText("PDFFun emulator fixture");
 await writeFile(process.argv[2], await doc.save());
 NODE
 
+# Prevent the headless device from going to sleep while the system picker is open.
+adb shell svc power stayon true
+adb shell settings put system screen_off_timeout 2147483647
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell mkdir -p /sdcard/Download
