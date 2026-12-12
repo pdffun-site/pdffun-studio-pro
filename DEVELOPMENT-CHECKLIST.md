@@ -24,7 +24,8 @@
 - The Android 14 emulator installed the signed test APK, opened a fixture through DocumentsUI, generated a rotated PDF and listed the saved file in shared storage on earlier attempts. Subsequent picker runs were intermittent, so the full emulator check is still open.
 - The latest harness uses a short fixture filename, permits the picker's appended accessibility label, and can switch the picker to list view. Host ADB pulls the saved PDF and verifies its page count and 90-degree rotation.
 - Before distribution, require the final emulator job to pass and validate a physical device. The 20+ language target and longer tool-specific translations remain open.
-- The final regression should cover 28 Node checks, 125 Chromium checks and four identity checks if no more tests are added.
+- Final regression on `61093dc` passed all 157 checks (28 Node, 125 Chromium, and four identity). Eight targeted localization and Android export browser checks passed before that run. The dependency audit reported zero vulnerabilities.
+- The final Android emulator job still stalled inside DocumentsUI before delivering a file to the app. The fixture-name change did not resolve the handoff. Before another whole-suite run, confirm the actual picker selection and callback using the [emulator evidence](https://github.com/pdffun-site/pdffun-studio-pro/actions/runs/48973608787/artifacts/16616204389), then run the Android flow in isolation.
 
 ## Private rollout
 
