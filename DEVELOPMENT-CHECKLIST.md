@@ -11,12 +11,20 @@
 - [ ] Complete production performance and Core Web Vitals verification.
 - [x] Add right-to-left rendering and 53 shared interface translations for Arabic and Urdu, plus localized names for eight common tools.
 - [x] Expand the shared interface to seven languages with German and Portuguese, including common tool names and keyboard skip navigation.
+- [x] Verify Dutch, Polish and Vietnamese shared interface copy and common tool names. The shared interface supports 13 languages.
 - [ ] Complete 20+ languages, including the remaining Arabic and Urdu tool names, descriptions, tool-specific controls, help and legal pages.
 - [x] Prepare PWA icons and launcher shortcuts with Android release prerequisites. See [Android preparation](ANDROID-RELEASE.md).
 - [ ] Build and install-test an Android APK with Android SDK tooling.
 - [x] Audit production and development dependencies. GitHub Actions ran npm audit and reported zero vulnerabilities for this lockfile.
 - [ ] Repeat the advisory audit before release.
 - [ ] Verify public indexing and live AdSense readiness with the intended hosting and publisher settings.
+
+## Android continuation checkpoint
+
+- The Android 14 emulator installed the signed test APK, opened a fixture through DocumentsUI, generated a rotated PDF and listed the saved file in shared storage on earlier attempts. Subsequent picker runs were intermittent, so the full emulator check is still open.
+- The latest harness uses a short fixture filename, permits the picker's appended accessibility label, and can switch the picker to list view. Host ADB pulls the saved PDF and verifies its page count and 90-degree rotation.
+- Before distribution, require the final emulator job to pass and validate a physical device. The 20+ language target and longer tool-specific translations remain open.
+- The final regression should cover 28 Node checks, 125 Chromium checks and four identity checks if no more tests are added.
 
 ## Private rollout
 

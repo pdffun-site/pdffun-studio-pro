@@ -12,7 +12,7 @@ capture_evidence() {
 }
 trap capture_evidence EXIT
 
-source_pdf="$report/pdffun-emulator-input.pdf"
+source_pdf="$report/input.pdf"
 node --input-type=module - "$source_pdf" <<'NODE'
 import { writeFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
@@ -27,8 +27,8 @@ adb shell settings put system screen_off_timeout 2147483647
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell mkdir -p /sdcard/Download
-adb push "$source_pdf" /sdcard/Download/pdffun-emulator-input.pdf
-adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/pdffun-emulator-input.pdf
+adb push "$source_pdf" /sdcard/Download/input.pdf
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/input.pdf
 adb install -t dist-android/pdffun-offline-test.apk
 adb install -t dist-android/pdffun-emulator-qa.apk
 adb shell am instrument -w link.pdffun.offlinetest.qa/.DocumentFlow | tee "$report/instrumentation.txt"

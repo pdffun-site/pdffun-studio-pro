@@ -19,7 +19,7 @@ import org.json.JSONArray;
 
 public final class DocumentFlow extends Instrumentation {
     private static final String APP = "link.pdffun.offlinetest";
-    private static final String FIXTURE = "pdffun-emulator-input.pdf";
+    private static final String FIXTURE = "input.pdf";
     private WebView web;
     private Activity app;
 
@@ -103,6 +103,14 @@ public final class DocumentFlow extends Instrumentation {
                     if (downloads != null) tapNode(downloads);
                 }
                 fixture = waitNode(FIXTURE, 6_000);
+            }
+            if (fixture == null) {
+                AccessibilityNodeInfo list = waitNode("Switch to list view", 500);
+                if (list == null) list = waitNode("List view", 500);
+                if (list != null) {
+                    tapNode(list);
+                    fixture = waitNode(FIXTURE, 3_000);
+                }
             }
             if (fixture == null) continue;
             tapNode(fixture);
@@ -204,8 +212,10 @@ public final class DocumentFlow extends Instrumentation {
 
     private static AccessibilityNodeInfo findNode(AccessibilityNodeInfo node, String label) {
         if (node == null) return null;
-        if (label.equalsIgnoreCase(String.valueOf(node.getText())) ||
-            label.equalsIgnoreCase(String.valueOf(node.getContentDescription()))) return node;
+        String text = String.valueOf(node.getText());
+        String description = String.valueOf(node.getContentDescription());
+        if (label.equalsIgnoreCase(text) || label.equalsIgnoreCase(description)
+            || (FIXTURE.equals(label) && description.startsWith(FIXTURE + ","))) return node;
         for (int i = 0; i < node.getChildCount(); i++) {
             AccessibilityNodeInfo found = findNode(node.getChild(i), label);
             if (found != null) return found;
