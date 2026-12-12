@@ -83,7 +83,7 @@ jobs:
             if ($expected -cnotin $config) { throw "Missing safety setting: $expected" }
           }
           $checksum = (Get-FileHash -LiteralPath server/wrangler.cardfree.local.toml -Algorithm SHA256).Hash
-          ./scripts/Prepare-Staging.ps1 @staging -ExpectedConfigSha256 $checksum
+          ./scripts/Prepare-Staging.ps1 -UseExistingConfig -ExpectedCommit $env:GITHUB_SHA -ExpectedWranglerVersion '4.50.0' -ExpectedConfigSha256 $checksum
           try {
             ./scripts/Prepare-Staging.ps1 @staging -ExpectedConfigSha256 ('0' * 64)
             throw 'An incorrect checksum was accepted.'
