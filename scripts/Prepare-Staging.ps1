@@ -15,6 +15,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+if ($VerifyCloudflare -and ($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true')) {
+    throw 'Cloudflare credential prompts are available only in a trusted local terminal.'
+}
+
 function Invoke-Checked {
     param([string]$Program, [string[]]$Arguments)
     & $Program @Arguments
@@ -194,6 +198,10 @@ try {
     Write-Host "Local config: $configPath"
     Write-Host "Config SHA-256: $((Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash.ToLowerInvariant())"
     Write-Host "Expected staging hostname: $origin"
+    foreach ($migration in @('0001_identity.sql', '0002_usage.sql')) {
+        $hash = (Get-FileHash -LiteralPath (Join-Path 'server/migrations' $migration) -Algorithm SHA256).Hash.ToLowerInvariant()
+        Write-Host "$migration SHA-256: $hash"
+    }
     if ($wranglerVersion) { Write-Host "Wrangler: $wranglerVersion (version check only)." }
     Write-Host 'Private assets are in dist. Both routes and analytics are off.'
 
