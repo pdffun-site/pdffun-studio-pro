@@ -51,16 +51,7 @@ public final class DocumentFlow extends Instrumentation {
         evaluate("location.replace('/?tool=rotate-pdf')");
         waitForPage("document.querySelector('#activeToolTitle')?.textContent.trim() === 'Rotate PDF'", "Rotate PDF workspace");
 
-        tapWeb("#selectDocument");
-        AccessibilityNodeInfo fixture = waitNode(FIXTURE, 5_000);
-        if (fixture == null) {
-            selectDownloads();
-            fixture = waitNode(FIXTURE, 12_000);
-        }
-        require(fixture != null, "Android picker did not expose the PDF fixture");
-        clickNode(fixture);
-        waitForPage("document.querySelector('#uploadedFilesList')?.textContent.includes('"
-            + FIXTURE + "')", "selected PDF");
+        chooseFixture();
 
         tapWeb("#processBtn");
         waitForPage("document.querySelector('#toolStatusText')?.textContent.includes('Ready: rotate-pdf.pdf')"
@@ -91,6 +82,31 @@ public final class DocumentFlow extends Instrumentation {
         throw new AssertionError("Android did not return from the save picker.");
     }
 
+    private void chooseFixture() throws Exception {
+        String loaded = "document.querySelector('#uploadedFilesList')?.textContent.includes('" + FIXTURE + "')";
+        for (int attempt = 0; attempt < 3; attempt++) {
+            AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
+            if (active != null && APP.contentEquals(active.getPackageName())) tapWeb("#selectDocument");
+            AccessibilityNodeInfo fixture = waitNode(FIXTURE, 5_000);
+            if (fixture == null) {
+                selectDownloads();
+                fixture = waitNode(FIXTURE, 8_000);
+            }
+            require(fixture != null, "Android picker did not expose the PDF fixture");
+            tapNode(fixture);
+            if (checkPage(loaded, 4_000)) return;
+            AccessibilityNodeInfo open = waitNode("Open", 1_000);
+            active = getUiAutomation().getRootInActiveWindow();
+            if (open != null && active != null && !APP.contentEquals(active.getPackageName())) {
+                tapNode(open);
+                if (checkPage(loaded, 5_000)) return;
+            }
+        }
+        dumpWindow(getUiAutomation().getRootInActiveWindow(), 0);
+        throw new AssertionError("The selected PDF did not reach the app. State: "
+            + evaluate("document.querySelector('#toolStatusText')?.textContent || document.title"));
+    }
+
     private static WebView findWebView(View view) {
         if (view instanceof WebView) return (WebView) view;
         if (view instanceof ViewGroup) {
@@ -114,13 +130,18 @@ public final class DocumentFlow extends Instrumentation {
         return value.get();
     }
 
-    private void waitForPage(String condition, String label) throws Exception {
-        long deadline = SystemClock.uptimeMillis() + 12_000;
+    private boolean checkPage(String condition, long timeout) throws Exception {
+        long deadline = SystemClock.uptimeMillis() + timeout;
         do {
             // Transient errors are expected while the requested tool is loading.
-            if ("true".equals(evaluate(condition))) return;
+            if ("true".equals(evaluate(condition))) return true;
             SystemClock.sleep(200);
         } while (SystemClock.uptimeMillis() < deadline);
+        return false;
+    }
+
+    private void waitForPage(String condition, String label) throws Exception {
+        if (checkPage(condition, 16_000)) return;
         throw new AssertionError("Timed out waiting for " + label + ". State: "
             + evaluate("document.querySelector('#toolStatusText')?.textContent || document.title"));
     }
@@ -186,8 +207,13 @@ public final class DocumentFlow extends Instrumentation {
             if (current.isClickable() && current.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return;
             current = current.getParent();
         }
+        tapNode(node);
+    }
+
+    private void tapNode(AccessibilityNodeInfo node) {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
+        require(!bounds.isEmpty(), "Android picker control has no visible bounds");
         tap(bounds.exactCenterX(), bounds.exactCenterY());
     }
 
