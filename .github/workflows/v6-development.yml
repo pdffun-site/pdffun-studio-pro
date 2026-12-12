@@ -37,6 +37,12 @@ jobs:
           fi
       - run: npm run test:browser
       - run: npm run test:identity
+      - name: Verify Android build tools are available
+        run: |
+          java -version
+          compgen -G "$ANDROID_HOME/platforms/android-*/android.jar" > /dev/null
+          compgen -G "$ANDROID_HOME/build-tools/*/apksigner" > /dev/null
+          echo 'Android platform and APK signing tools present. No APK was built.'
 
   dependency-audit:
     if: github.ref == 'refs/heads/development/v6-ultimate'
@@ -83,7 +89,13 @@ jobs:
             if ($expected -cnotin $config) { throw "Missing safety setting: $expected" }
           }
           $checksum = (Get-FileHash -LiteralPath server/wrangler.cardfree.local.toml -Algorithm SHA256).Hash
-          ./scripts/Prepare-Staging.ps1 -UseExistingConfig -ExpectedCommit $env:GITHUB_SHA -ExpectedWranglerVersion '4.50.0' -ExpectedConfigSha256 $checksum
+          $configTime = (Get-Item -LiteralPath server/wrangler.cardfree.local.toml).LastWriteTimeUtc
+          $assetTime = (Get-Item -LiteralPath dist/index.html).LastWriteTimeUtc
+          ./scripts/Prepare-Staging.ps1 -UseExistingConfig -VerifyPrepared -ExpectedCommit $env:GITHUB_SHA -ExpectedWranglerVersion '4.50.0' -ExpectedConfigSha256 $checksum
+          if ((Get-Item -LiteralPath server/wrangler.cardfree.local.toml).LastWriteTimeUtc -ne $configTime -or
+              (Get-Item -LiteralPath dist/index.html).LastWriteTimeUtc -ne $assetTime) {
+            throw 'Verification unexpectedly rewrote a prepared file.'
+          }
           try {
             ./scripts/Prepare-Staging.ps1 @staging -ExpectedConfigSha256 ('0' * 64)
             throw 'An incorrect checksum was accepted.'
