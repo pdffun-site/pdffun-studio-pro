@@ -14,6 +14,7 @@
   });
   const libraries = new Map();
   let busy = false;
+  let toolDependencies;
   let previewTask;
   let renderQueue = Promise.resolve();
   let previewRevision = 0;
@@ -31,6 +32,19 @@
       pending.catch(() => libraries.delete(src));
     }
     return libraries.get(src);
+  }
+
+  function loadToolDependencies() {
+    if (!toolDependencies) {
+      toolDependencies = Promise.all([
+        loadLibrary("/vendor/libraries.js", "PDFLib"),
+        import("/pdf-renderer.js"),
+      ]).catch(error => {
+        toolDependencies = undefined;
+        throw error;
+      });
+    }
+    return toolDependencies;
   }
 
   function parsePageSelection(input, total) {
@@ -310,6 +324,7 @@
     if (busy || !files.length) return;
     setBusy(true);
     try {
+      await loadToolDependencies();
       await acceptFiles(files);
     } catch (error) {
       reportError(error);
@@ -322,6 +337,7 @@
     if (busy) return;
     setBusy(true);
     try {
+      await loadToolDependencies();
       const tool = activeTool();
       if (tool.input !== "none") {
         let sample;
@@ -758,6 +774,7 @@
     status.textContent = "Processing on your device…";
     clearResult();
     try {
+      await loadToolDependencies();
       const res = await processToolEngine(tool);
       const bytes = res.downloadBytes || res.bytes;
       state.outputBytes = res.bytes;
