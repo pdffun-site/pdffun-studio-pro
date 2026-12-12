@@ -33,5 +33,46 @@
     "productivity",
     "business"
   ],
-  "id": "/"
+  "id": "/",
+  "shortcuts": [
+    {
+      "name": "Merge PDF",
+      "short_name": "Merge PDF",
+      "description": "Combine PDF files on your device",
+      "url": "/?tool=merge-pdf",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My workspace",
+      "short_name": "Workspace",
+      "description": "Open favorites and recent tools",
+      "url": "/studio",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "All PDF tools",
+      "short_name": "All tools",
+      "description": "Browse every free PDF tool",
+      "url": "/tools",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
