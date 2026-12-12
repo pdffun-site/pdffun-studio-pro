@@ -11,8 +11,9 @@
 - [ ] Complete production performance and Core Web Vitals verification.
 - [x] Add right-to-left rendering and 53 shared interface translations for Arabic and Urdu, plus localized names for eight common tools.
 - [x] Expand the shared interface to seven languages with German and Portuguese, including common tool names and keyboard skip navigation.
-- [x] Verify Dutch, Polish and Vietnamese shared interface copy and common tool names. The shared interface supports 13 languages.
-- [ ] Complete 20+ languages, including the remaining Arabic and Urdu tool names, descriptions, tool-specific controls, help and legal pages.
+- [x] Verify Dutch, Polish and Vietnamese shared interface copy and common tool names.
+- [x] Expand the shared interface to 21 languages with Japanese, Korean, Simplified Chinese, Turkish, Russian, Ukrainian, Swedish and Bengali. Each new locale covers 54 shared strings and eight common tool names. All 17 targeted Chromium localization tests passed, including mobile Arabic and Urdu RTL.
+- [ ] Translate the remaining tool names, descriptions, tool-specific controls, help and legal pages.
 - [x] Prepare PWA icons and launcher shortcuts with Android release prerequisites. See [Android preparation](ANDROID-RELEASE.md).
 - [ ] Build and install-test an Android APK with Android SDK tooling.
 - [x] Audit production and development dependencies. GitHub Actions ran npm audit and reported zero vulnerabilities for this lockfile.
@@ -23,7 +24,7 @@
 
 - The Android 14 emulator installed the signed test APK, opened a fixture through DocumentsUI, generated a rotated PDF and listed the saved file in shared storage on earlier attempts. Subsequent picker runs were intermittent, so the full emulator check is still open.
 - The latest harness uses a short fixture filename, permits the picker's appended accessibility label, and can switch the picker to list view. Host ADB pulls the saved PDF and verifies its page count and 90-degree rotation.
-- Before distribution, require the final emulator job to pass and validate a physical device. The 20+ language target and longer tool-specific translations remain open.
+- Before distribution, require the final emulator job to pass and validate a physical device.
 - Final regression on `61093dc` passed all 157 checks (28 Node, 125 Chromium, and four identity). Eight targeted localization and Android export browser checks passed before that run. The dependency audit reported zero vulnerabilities.
 - The final Android emulator job still stalled inside DocumentsUI before delivering a file to the app. The fixture-name change did not resolve the handoff. Before another whole-suite run, confirm the actual picker selection and callback using the [emulator evidence](https://github.com/pdffun-site/pdffun-studio-pro/actions/runs/48973608787/artifacts/16616204389), then run the Android flow in isolation.
 

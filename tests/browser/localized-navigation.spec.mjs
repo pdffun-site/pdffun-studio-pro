@@ -27,6 +27,14 @@ for (const language of [
   { code: "nl", merge: "PDF samenvoegen" },
   { code: "pl", merge: "Scal PDF" },
   { code: "vi", merge: "Ghép PDF" },
+  { code: "ja", merge: "PDF を結合" },
+  { code: "ko", merge: "PDF 합치기" },
+  { code: "zh-Hans", merge: "合并 PDF" },
+  { code: "tr", merge: "PDF birleştir" },
+  { code: "ru", merge: "Объединить PDF" },
+  { code: "uk", merge: "Об’єднати PDF" },
+  { code: "sv", merge: "Slå ihop PDF" },
+  { code: "bn", merge: "PDF একত্র করুন" },
 ]) {
   test(`${language.code} localizes the active tool and survives a reload`, async ({ page }) => {
     await page.goto("/?tool=merge-pdf");
