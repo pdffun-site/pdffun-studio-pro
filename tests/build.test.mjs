@@ -106,3 +106,35 @@ test("PWA has all required icons and a revisioned cache", async () => {
   const sw = await readFile("dist/sw.js", "utf8");
   assert.match(sw, /pdffun-pro-[a-f0-9]{16}/);
 });
+
+test("Android launcher metadata uses valid icons and real in-scope shortcuts", async () => {
+  const manifest = JSON.parse(await readFile("dist/manifest.json", "utf8"));
+  const origin = "https://local.test";
+  assert.equal(manifest.id, "/");
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.scope, "/");
+  assert.ok(manifest.icons.some(icon => icon.sizes === "512x512" && icon.purpose === "maskable"));
+  for (const icon of [...manifest.icons, ...manifest.shortcuts.flatMap(shortcut => shortcut.icons)]) {
+    const image = await readFile(`dist${icon.src}`);
+    assert.deepEqual(image.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    assert.equal(`${image.readUInt32BE(16)}x${image.readUInt32BE(20)}`, icon.sizes);
+  }
+  assert.deepEqual(manifest.shortcuts.map(shortcut => shortcut.url), ["/?tool=merge-pdf", "/studio", "/tools"]);
+  for (const shortcut of manifest.shortcuts) {
+    const url = new URL(shortcut.url, origin);
+    assert.equal(url.origin, origin);
+    assert.ok(url.pathname.startsWith(manifest.scope));
+    assert.ok(await stat("dist/" + (url.pathname.slice(1) || "index") + ".html"));
+    if (url.searchParams.has("tool")) assert.ok(tools.some(tool => tool.id === url.searchParams.get("tool")));
+  }
+});
+
+test("public social previews describe the actual PNG dimensions", async () => {
+  const image = await readFile("dist/icon-512.png");
+  const home = await readFile("dist/index.html", "utf8");
+  for (const [field, value] of [
+    ["type", "image/png"], ["width", image.readUInt32BE(16)], ["height", image.readUInt32BE(20)],
+  ]) {
+    assert.ok(home.includes(`property="og:image:${field}" content="${value}"`));
+  }
+});
