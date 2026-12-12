@@ -107,3 +107,13 @@ Use this path if GitHub environment reviewers or branch protection require a pai
 4. Record the publicly serving staging version only after the checks pass. A first rollout has no previous staging version. If an exposure check fails, disable the staging hostname immediately. For later releases, keep the last verified gated version and its reviewed configuration for rollback, then repeat the access checks after a rollback. Worker rollback does not undo D1 migrations.
 
 Production, Sites revision 10, and the existing live D1 database are outside this manual rollout.
+
+## Consolidated Windows preflight
+
+Run [Prepare-Staging.ps1](scripts/Prepare-Staging.ps1) once from the reviewed development checkout. Supply the approved account, database, subdomain and exact commit. It verifies the clean checkout, prepares the private assets, records config and migration checksums, and writes an ignored local config with both routes disabled. Use `-ExpectedConfigSha256` and `-ExpectedWranglerVersion` when those values have already been reviewed. The script never deploys or applies migrations.
+
+Use `-VerifyCloudflare` in a trusted local terminal for two read-only checks. Enter the Workers and D1 credentials separately at masked prompts. The script checks the account's Workers subdomain and the D1 database name and UUID. These requests prove resource access and identity. Confirm the Free plan and exact token scope in the provider dashboard. The same flag is blocked in CI. Keep tokens, OAuth secrets, the gate password and its digest out of chat and workflow outputs.
+
+### Backup and rollback record
+
+Record the approved application commit, config checksum, both migration checksums, Wrangler version, staging account and database identifiers, and the deployed staging Worker version. For an existing staging database, take an approved staging-only backup before migration and keep it in access-controlled local storage. A first rollout from an empty database has no previous staging Worker version. If the initial security check fails, disable the staging hostname and keep preview URLs off. For a later rollout, restore the last verified gated Worker version with its reviewed bindings. Database recovery is a separate approved operation. Keep analytics off during rollback and repeat the signed-out access checks before giving testers access.
