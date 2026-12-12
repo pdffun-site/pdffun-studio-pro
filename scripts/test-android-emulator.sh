@@ -30,9 +30,15 @@ adb install -t dist-android/pdffun-offline-test.apk
 adb install -t dist-android/pdffun-emulator-qa.apk
 adb shell am instrument -w link.pdffun.offlinetest.qa/.DocumentFlow | tee "$report/instrumentation.txt"
 grep -F 'INSTRUMENTATION_CODE: -1' "$report/instrumentation.txt"
-saved_path=$(sed -n 's/^INSTRUMENTATION_RESULT: pdffun_path=//p' "$report/instrumentation.txt" | tr -d '\r')
-if [[ "$saved_path" != /sdcard/*.pdf ]]; then
-  echo 'The instrumented flow did not identify a saved PDF in shared storage.' >&2
+saved_path=
+for i in $(seq 1 15); do
+  saved_path=$(adb shell 'find /sdcard/. -maxdepth 4 -type f -name "rotate-pdf*.pdf" 2>/dev/null || true' |
+    tr -d '\r' | sed -n '/^\/sdcard\/.*\.pdf$/p' | sed -n '1p')
+  if [[ -n "$saved_path" ]]; then break; fi
+  sleep 1
+done
+if [[ -z "$saved_path" ]]; then
+  echo 'Android shared storage did not contain the saved PDF.' >&2
   exit 1
 fi
 adb pull "$saved_path" "$report/rotate-pdf.pdf"

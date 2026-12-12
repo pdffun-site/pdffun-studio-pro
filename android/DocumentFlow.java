@@ -5,7 +5,6 @@ import android.app.Instrumentation;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
-import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -13,9 +12,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -37,9 +33,8 @@ public final class DocumentFlow extends Instrumentation {
     public void onStart() {
         Bundle result = new Bundle();
         try {
-            String savedPath = runDocumentFlow();
-            result.putString("stream", "\nPDF picked, rotated, and saved with Android document UI.\n");
-            result.putString("pdffun_path", savedPath);
+            runDocumentFlow();
+            result.putString("stream", "\nPDF picked, rotated, and submitted to Android Save.\n");
             finish(Activity.RESULT_OK, result);
         } catch (Exception | AssertionError failure) {
             result.putString("stream", "\nPDFFUN_EMULATOR_FAILURE: " + failure + "\n");
@@ -47,7 +42,7 @@ public final class DocumentFlow extends Instrumentation {
         }
     }
 
-    private String runDocumentFlow() throws Exception {
+    private void runDocumentFlow() throws Exception {
         app = startActivitySync(new Intent(Intent.ACTION_MAIN)
             .setClassName(APP, APP + ".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         runOnMainSync(() -> web = findWebView(app.getWindow().getDecorView()));
@@ -84,17 +79,16 @@ public final class DocumentFlow extends Instrumentation {
         clickNode(save);
         long deadline = SystemClock.uptimeMillis() + 12_000;
         do {
-            ParcelFileDescriptor output = getUiAutomation().executeShellCommand(
-                "find /sdcard/. -maxdepth 4 -type f -name 'rotate-pdf*.pdf' -size +0c 2>/dev/null");
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    new ParcelFileDescriptor.AutoCloseInputStream(output), StandardCharsets.UTF_8))) {
-                String path = reader.readLine();
-                if (path != null && path.startsWith("/sdcard/") && path.endsWith(".pdf")) return path;
+            AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
+            if (active != null && APP.contentEquals(active.getPackageName())) {
+                // Let the app close its asynchronous output stream before finishing instrumentation.
+                SystemClock.sleep(1000);
+                return;
             }
             SystemClock.sleep(200);
         } while (SystemClock.uptimeMillis() < deadline);
         dumpWindow(getUiAutomation().getRootInActiveWindow(), 0);
-        throw new AssertionError("Saved PDF did not appear in emulator shared storage.");
+        throw new AssertionError("Android did not return from the save picker.");
     }
 
     private static WebView findWebView(View view) {
