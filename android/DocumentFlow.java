@@ -84,22 +84,35 @@ public final class DocumentFlow extends Instrumentation {
 
     private void chooseFixture() throws Exception {
         String loaded = "document.querySelector('#uploadedFilesList')?.textContent.includes('" + FIXTURE + "')";
-        for (int attempt = 0; attempt < 3; attempt++) {
-            AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
-            if (active != null && APP.contentEquals(active.getPackageName())) tapWeb("#selectDocument");
-            AccessibilityNodeInfo fixture = waitNode(FIXTURE, 5_000);
-            if (fixture == null) {
-                selectDownloads();
-                fixture = waitNode(FIXTURE, 8_000);
+        for (int attempt = 0; attempt < 4; attempt++) {
+            if (checkPage(loaded, 300)) return;
+            if (!isDocumentPicker()) {
+                tapWeb("#selectDocument");
+                long deadline = SystemClock.uptimeMillis() + 6_000;
+                while (!isDocumentPicker() && SystemClock.uptimeMillis() < deadline) {
+                    SystemClock.sleep(200);
+                }
+                if (!isDocumentPicker()) continue;
             }
-            require(fixture != null, "Android picker did not expose the PDF fixture");
+            AccessibilityNodeInfo fixture = waitNode(FIXTURE, 4_000);
+            if (fixture == null) {
+                AccessibilityNodeInfo drawer = findNavigation();
+                if (drawer != null) {
+                    tapNode(drawer);
+                    AccessibilityNodeInfo downloads = waitNode("Downloads", 4_000);
+                    if (downloads != null) tapNode(downloads);
+                }
+                fixture = waitNode(FIXTURE, 6_000);
+            }
+            if (fixture == null) continue;
             tapNode(fixture);
             if (checkPage(loaded, 4_000)) return;
-            AccessibilityNodeInfo open = waitNode("Open", 1_000);
-            active = getUiAutomation().getRootInActiveWindow();
-            if (open != null && active != null && !APP.contentEquals(active.getPackageName())) {
-                tapNode(open);
-                if (checkPage(loaded, 5_000)) return;
+            if (isDocumentPicker()) {
+                AccessibilityNodeInfo open = waitNode("Open", 1_000);
+                if (open != null) {
+                    tapNode(open);
+                    if (checkPage(loaded, 5_000)) return;
+                }
             }
         }
         dumpWindow(getUiAutomation().getRootInActiveWindow(), 0);
@@ -163,13 +176,9 @@ public final class DocumentFlow extends Instrumentation {
             (float) (position[1] + box.getDouble(1) * scale));
     }
 
-    private void selectDownloads() throws Exception {
-        AccessibilityNodeInfo drawer = findNavigation();
-        require(drawer != null, "The system picker navigation drawer was unavailable");
-        clickNode(drawer);
-        AccessibilityNodeInfo downloads = waitNode("Downloads", 6_000);
-        require(downloads != null, "The system picker has no Downloads root");
-        clickNode(downloads);
+    private boolean isDocumentPicker() {
+        AccessibilityNodeInfo active = getUiAutomation().getRootInActiveWindow();
+        return active != null && String.valueOf(active.getPackageName()).endsWith(".documentsui");
     }
 
     private AccessibilityNodeInfo findNavigation() {
