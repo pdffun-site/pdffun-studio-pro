@@ -37,8 +37,9 @@ public final class DocumentFlow extends Instrumentation {
     public void onStart() {
         Bundle result = new Bundle();
         try {
-            runDocumentFlow();
+            String savedPath = runDocumentFlow();
             result.putString("stream", "\nPDF picked, rotated, and saved with Android document UI.\n");
+            result.putString("pdffun_path", savedPath);
             finish(Activity.RESULT_OK, result);
         } catch (Exception | AssertionError failure) {
             result.putString("stream", "\nPDFFUN_EMULATOR_FAILURE: " + failure + "\n");
@@ -46,7 +47,7 @@ public final class DocumentFlow extends Instrumentation {
         }
     }
 
-    private void runDocumentFlow() throws Exception {
+    private String runDocumentFlow() throws Exception {
         app = startActivitySync(new Intent(Intent.ACTION_MAIN)
             .setClassName(APP, APP + ".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         runOnMainSync(() -> web = findWebView(app.getWindow().getDecorView()));
@@ -84,14 +85,16 @@ public final class DocumentFlow extends Instrumentation {
         long deadline = SystemClock.uptimeMillis() + 12_000;
         do {
             ParcelFileDescriptor output = getUiAutomation().executeShellCommand(
-                "test -s /sdcard/Download/rotate-pdf.pdf && echo saved");
+                "find /sdcard/. -maxdepth 4 -type f -name 'rotate-pdf*.pdf' -size +0c 2>/dev/null");
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                     new ParcelFileDescriptor.AutoCloseInputStream(output), StandardCharsets.UTF_8))) {
-                if ("saved".equals(reader.readLine())) return;
+                String path = reader.readLine();
+                if (path != null && path.startsWith("/sdcard/") && path.endsWith(".pdf")) return path;
             }
             SystemClock.sleep(200);
         } while (SystemClock.uptimeMillis() < deadline);
-        throw new AssertionError("Saved PDF did not appear in Android Downloads.");
+        dumpWindow(getUiAutomation().getRootInActiveWindow(), 0);
+        throw new AssertionError("Saved PDF did not appear in emulator shared storage.");
     }
 
     private static WebView findWebView(View view) {
@@ -205,6 +208,16 @@ public final class DocumentFlow extends Instrumentation {
                 event.recycle();
             }
         }
+    }
+
+    private void dumpWindow(AccessibilityNodeInfo node, int depth) {
+        if (node == null || depth > 7) return;
+        CharSequence text = node.getText();
+        CharSequence label = node.getContentDescription();
+        if (text != null || label != null) {
+            android.util.Log.i("PDFFunEmulatorQA", "Visible control: " + text + " " + label);
+        }
+        for (int i = 0; i < node.getChildCount(); i++) dumpWindow(node.getChild(i), depth + 1);
     }
 
     private static void require(boolean condition, String message) {

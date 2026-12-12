@@ -190,6 +190,7 @@ public final class MainActivity extends Activity {
             output.write(bytes);
             runOnUiThread(() -> notifyUser("File saved."));
         } catch (IOException | SecurityException failed) {
+            android.util.Log.w("PDFFunExport", "Document export failed: " + failed.getClass().getSimpleName());
             runOnUiThread(() -> notifyUser("Could not save the file."));
         }
     }

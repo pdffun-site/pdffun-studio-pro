@@ -24,6 +24,9 @@ for (const language of [
   { code: "it", merge: "Unisci PDF" },
   { code: "id", merge: "Gabungkan PDF" },
   { code: "hi", merge: "PDF जोड़ें" },
+  { code: "nl", merge: "PDF samenvoegen" },
+  { code: "pl", merge: "Scal PDF" },
+  { code: "vi", merge: "Ghép PDF" },
 ]) {
   test(`${language.code} localizes the active tool and survives a reload`, async ({ page }) => {
     await page.goto("/?tool=merge-pdf");

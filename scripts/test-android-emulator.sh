@@ -4,7 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p dist-android/emulator
 report=dist-android/emulator
-trap 'adb logcat -d -t 1600 > "$report/logcat.txt" || true; adb exec-out screencap -p > "$report/last-screen.png" || true' EXIT
+capture_evidence() {
+  adb logcat -d -t 1800 > "$report/logcat.txt" || true
+  adb logcat -d -s 'PDFFunEmulatorQA:I' 'PDFFunExport:W' | tail -55 || true
+  adb shell 'find /sdcard/. -maxdepth 4 -type f -name "rotate-pdf*.pdf" 2>/dev/null' || true
+  adb exec-out screencap -p > "$report/last-screen.png" || true
+}
+trap capture_evidence EXIT
+
 source_pdf="$report/pdffun-emulator-input.pdf"
 node --input-type=module - "$source_pdf" <<'NODE'
 import { writeFile } from "node:fs/promises";
@@ -23,11 +30,12 @@ adb install -t dist-android/pdffun-offline-test.apk
 adb install -t dist-android/pdffun-emulator-qa.apk
 adb shell am instrument -w link.pdffun.offlinetest.qa/.DocumentFlow | tee "$report/instrumentation.txt"
 grep -F 'INSTRUMENTATION_CODE: -1' "$report/instrumentation.txt"
-for i in $(seq 1 20); do
-  if adb shell test -s /sdcard/Download/rotate-pdf.pdf; then break; fi
-  sleep 1
-done
-adb pull /sdcard/Download/rotate-pdf.pdf "$report/rotate-pdf.pdf"
+saved_path=$(sed -n 's/^INSTRUMENTATION_RESULT: pdffun_path=//p' "$report/instrumentation.txt" | tr -d '\r')
+if [[ "$saved_path" != /sdcard/*.pdf ]]; then
+  echo 'The instrumented flow did not identify a saved PDF in shared storage.' >&2
+  exit 1
+fi
+adb pull "$saved_path" "$report/rotate-pdf.pdf"
 node --input-type=module - "$report/rotate-pdf.pdf" <<'NODE'
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
