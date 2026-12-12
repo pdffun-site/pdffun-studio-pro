@@ -444,3 +444,20 @@ test("form value export skips password fields and keeps ordinary values", async 
   const { bytes } = await run(page, "#processBtn");
   expect(JSON.parse(bytes.toString("utf8"))).toEqual({ fields: [{ name: "client", value: "PDFFun" }] });
 });
+
+test.describe("cold tool library", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("PDF engines are requested only when a tool needs them", async ({ page }) => {
+    const requested = new Set();
+    page.on("request", request => requested.add(new URL(request.url()).pathname));
+    await page.goto("/?tool=blank-pdf");
+    await expect(page.locator("#activeToolTitle")).toHaveText("Blank PDF Maker");
+    expect(requested.has("/vendor/libraries.js")).toBe(false);
+    expect(requested.has("/vendor/pdfjs/pdf.min.mjs")).toBe(false);
+    const { bytes } = await run(page, "#sampleBtn");
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    expect(requested.has("/vendor/libraries.js")).toBe(true);
+    expect(requested.has("/vendor/pdfjs/pdf.min.mjs")).toBe(true);
+  });
+});
