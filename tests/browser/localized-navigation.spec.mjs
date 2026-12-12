@@ -69,7 +69,7 @@ test("tool catalog coverage matches the 21 enabled languages", async ({ page }) 
 
   expect(coverage).toHaveLength(20);
   for (const language of coverage) {
-    expect(language.names, language.code).toBe(["es", "fr"].includes(language.code) ? 101 : 10);
+    expect(language.names, language.code).toBe(["es", "fr"].includes(language.code) ? 101 : 22);
     expect(language.descriptions.sort(), language.code).toEqual(["crop-pdf", "merge-pdf", "organize-pdf", "rotate-pdf", "split-pdf"]);
     expect(language.controls, language.code).toBe(true);
   }
