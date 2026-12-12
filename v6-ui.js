@@ -25,13 +25,29 @@
       </nav>
       <div class="nav-actions">
         <select id="pdffunLocale" data-i18n-label="language" aria-label="Language">
-          <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ar">العربية</option><option value="ur">اردو</option>
+          <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ar">العربية</option><option value="ur">اردو</option><option value="de">Deutsch</option><option value="pt">Português</option>
         </select>
         <button type="button" id="v6-theme" aria-label="Dark mode">
           <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 15.2A8.7 8.7 0 0 1 8.8 3.5 8.8 8.8 0 1 0 20.5 15.2Z"/></svg>
         </button>
       </div>`;
-    document.body.prepend(bar);
+    const main = document.querySelector("main");
+    if (main) {
+      main.id ||= "pdffun-main";
+      const skip = document.createElement("a");
+      skip.href = "#" + main.id;
+      skip.className = "skip-content";
+      skip.dataset.i18n = "skipContent";
+      skip.textContent = "Skip to content";
+      skip.addEventListener("click", event => {
+        event.preventDefault();
+        main.tabIndex = -1;
+        main.focus();
+      });
+      document.body.prepend(skip, bar);
+    } else {
+      document.body.prepend(bar);
+    }
     if (location.pathname === "/studio" || location.pathname === "/legal") {
       bar.querySelector(`nav [href="${location.pathname}"]`)?.setAttribute("aria-current", "page");
     }
