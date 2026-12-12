@@ -12,12 +12,17 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$')][string]$ExpectedWranglerVersion,
     [string]$PlaywrightBrowsersPath,
     [switch]$VerifyCloudflare,
+    [switch]$VerifyPrepared,
     [switch]$InstallDependencies,
     [switch]$RunTests
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+if ($VerifyPrepared -and (-not $UseExistingConfig -or $InstallDependencies -or $RunTests)) {
+    throw 'Prepared verification requires the existing config and cannot install dependencies or run build tests.'
+}
 
 if ($VerifyCloudflare -and ($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true')) {
     throw 'Cloudflare credential prompts are available only in a trusted local terminal.'
@@ -223,10 +228,15 @@ try {
         Invoke-Checked -Program $npm -Arguments @('run', 'test:identity')
     }
 
-    # Build the private assets last because the browser tests also run public builds.
-    Invoke-Checked -Program node -Arguments @('scripts/check-private-worker-build.mjs')
-    [IO.File]::WriteAllText($configPath, $config, $utf8)
-    Write-Host "Prepared $commit using Node $nodeVersion."
+    if ($VerifyPrepared) {
+        Invoke-Checked -Program node -Arguments @('scripts/check-private-worker-build.mjs', '--reuse-dist')
+        Write-Host "Verified prepared assets without rebuilding or rewriting the local config (checkout $commit, Node $nodeVersion)."
+    } else {
+        # Build the private assets last because the browser tests also run public builds.
+        Invoke-Checked -Program node -Arguments @('scripts/check-private-worker-build.mjs')
+        [IO.File]::WriteAllText($configPath, $config, $utf8)
+        Write-Host "Prepared $commit using Node $nodeVersion."
+    }
     Write-Host "Local config: $configPath"
     Write-Host "Config SHA-256: $((Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash.ToLowerInvariant())"
     Write-Host "Expected staging hostname: $origin"
