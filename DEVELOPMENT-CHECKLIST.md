@@ -14,7 +14,8 @@
 - [x] Verify Dutch, Polish and Vietnamese shared interface copy and common tool names.
 - [x] Expand the shared interface to 21 languages with Japanese, Korean, Simplified Chinese, Turkish, Russian, Ukrainian, Swedish and Bengali. Each new locale covers 54 shared strings and eight common tool names. All 17 targeted Chromium localization tests passed, including mobile Arabic and Urdu RTL.
 - [x] Localize Merge, Split and Organize descriptions in the shared tool library and workspace in all 21 languages. Translate the Merge separator and Split range labels in all 21 languages and preserve the Split input when switching languages.
-- [ ] Finish the tool catalog. Spanish and French have all 101 tool names. The other 18 non-English locales have 9 of 101 names each. Each of the 20 non-English locales has 3 of 101 descriptions. The remaining tool-specific controls, standalone tool pages, help and legal pages still need translation.
+- [x] Localize Rotate and Crop PDF descriptions and the rotation angle, crop margin and page order labels in all 21 languages. Add Crop PDF names to the 18 locales that lacked them.
+- [ ] Finish the tool catalog. Spanish and French have all 101 tool names. The other 18 non-English locales have 10 of 101 names each. Each of the 20 non-English locales has 5 of 101 descriptions. The remaining tool-specific controls, standalone tool pages, help and legal pages still need translation.
 - [x] Prepare PWA icons and launcher shortcuts with Android release prerequisites. See [Android preparation](ANDROID-RELEASE.md).
 - [ ] Build and install-test an Android APK with Android SDK tooling.
 - [x] Audit production and development dependencies. GitHub Actions ran npm audit and reported zero vulnerabilities for this lockfile.

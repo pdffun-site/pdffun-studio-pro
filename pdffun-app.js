@@ -89,9 +89,9 @@
     if (!box) return;
 
     const map = {
-      "rotate-pdf": `<label class="block text-xs font-bold">Rotation degrees (90, 180, 270)<input id="optExtra" class="w-full border rounded p-2" value="90" /></label>`,
-      "organize-pdf": `<label class="block text-xs font-bold">Page order, comma separated (duplicates allowed)<input id="optExtra" class="w-full border rounded p-2" value="1" /></label>`,
-      "crop-pdf": `<label class="block text-xs font-bold">Margin to trim in points<input id="optExtra" class="w-full border rounded p-2" value="20" /></label>`,
+      "rotate-pdf": `<label class="block text-xs font-bold"><span data-i18n="rotationAngle"></span><input id="optExtra" class="w-full border rounded p-2" value="90" /></label>`,
+      "organize-pdf": `<label class="block text-xs font-bold"><span data-i18n="organizePageOrder"></span><input id="optExtra" class="w-full border rounded p-2" value="1" /></label>`,
+      "crop-pdf": `<label class="block text-xs font-bold"><span data-i18n="cropMargin"></span><input id="optExtra" class="w-full border rounded p-2" value="20" /></label>`,
       "add-watermark": `<label class="block text-xs font-bold">Watermark text<input id="optExtra" class="w-full border rounded p-2" value="CONFIDENTIAL" /></label>`,
       "edit-pdf": `<label class="block text-xs font-bold">Text to add to first page<input id="optExtra" class="w-full border rounded p-2" value="Note" /></label>`,
       "visual-page-deleter": `<label class="block text-xs font-bold">Page numbers to remove, comma separated<input id="optExtra" class="w-full border rounded p-2" value="1" /></label>`,

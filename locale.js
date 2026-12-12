@@ -3,6 +3,7 @@
 
   const translations = {
     en: {
+      rotationAngle: "Rotation angle (90°, 180°, or 270°)", cropMargin: "Margin to trim (points)", organizePageOrder: "Page order, comma-separated (duplicates allowed)",
       mergeSeparator: "Insert a title separator page between files", splitPageRange: "Page range (e.g. 1-2, odd, even)",
       skipContent: "Skip to content",
       accountTitle: "Account", continueGoogle: "Continue with Google", superAdmin: "Super Admin", signOut: "Sign out", accountSetup: "Google sign-in is awaiting private preview configuration.", accountRetry: "Google sign-in failed. Try again.", accountWelcome: "Sign in or create an account with Google.", accountUnavailable: "Account information is unavailable.",
@@ -21,6 +22,7 @@
       preview: "Preview", emptyPreview: "Select a file or try a sample to see a preview."
     },
     ar: {
+      rotationAngle: "زاوية التدوير (90° أو 180° أو 270°)", cropMargin: "مقدار الهامش المراد اقتطاعه (بالنقاط)", organizePageOrder: "ترتيب الصفحات، مفصولة بفواصل (يمكن تكرار الصفحات)",
       mergeSeparator: "إدراج صفحة فاصلة بعنوان بين الملفات", splitPageRange: "نطاق الصفحات (مثال: 1-2، أو odd للفردية، أو even للزوجية)",
       skipContent: "انتقل إلى المحتوى",
       "accountTitle": "الحساب",
@@ -78,6 +80,7 @@
       "emptyPreview": "اختر ملفًا أو جرّب مثالًا لعرض المعاينة.",
     },
     ur: {
+      rotationAngle: "گھمانے کا زاویہ (90°، 180° یا 270°)", cropMargin: "تراشے جانے والے حاشیے کی مقدار (پوائنٹس میں)", organizePageOrder: "صفحات کی ترتیب، کاما سے الگ کریں (صفحات دہرا سکتے ہیں)",
       mergeSeparator: "فائلوں کے درمیان عنوان والا جداکار صفحہ شامل کریں", splitPageRange: "صفحات کی حد (مثلاً 1-2، طاق کے لیے odd اور جفت کے لیے even)",
       skipContent: "مواد پر جائیں",
       "accountTitle": "اکاؤنٹ",
@@ -135,6 +138,7 @@
       "emptyPreview": "پیش منظر کے لیے فائل منتخب کریں یا نمونہ آزمائیں۔",
     },
     de: {
+      rotationAngle: "Drehwinkel (90°, 180° oder 270°)", cropMargin: "Abzuschneidender Rand (in Punkt)", organizePageOrder: "Seitenreihenfolge, durch Kommas getrennt (Wiederholungen erlaubt)",
       mergeSeparator: "Titelseite als Trennblatt zwischen Dateien einfügen", splitPageRange: "Seitenbereich (z. B. 1-2, odd für ungerade, even für gerade Seiten)",
       "accountTitle": "Konto",
       "continueGoogle": "Mit Google fortfahren",
@@ -192,6 +196,7 @@
       "skipContent": "Zum Inhalt springen",
     },
     pt: {
+      rotationAngle: "Ângulo de rotação (90°, 180° ou 270°)", cropMargin: "Margem a cortar (em pontos)", organizePageOrder: "Ordem das páginas, separadas por vírgulas (repetições permitidas)",
       mergeSeparator: "Inserir uma página separadora com título entre os arquivos", splitPageRange: "Intervalo de páginas (ex.: 1-2, odd para ímpares, even para pares)",
       "accountTitle": "Conta",
       "continueGoogle": "Continuar com o Google",
@@ -249,6 +254,7 @@
       "skipContent": "Pular para o conteúdo",
     },
     it: {
+      rotationAngle: "Angolo di rotazione (90°, 180° o 270°)", cropMargin: "Margine da ritagliare (in punti)", organizePageOrder: "Ordine delle pagine, separate da virgole (ripetizioni consentite)",
       mergeSeparator: "Inserisci una pagina di separazione con titolo tra i file", splitPageRange: "Intervallo di pagine (es. 1-2, odd per dispari, even per pari)",
       "skipContent": "Vai al contenuto",
       "accountTitle": "Account",
@@ -306,6 +312,7 @@
       "emptyPreview": "Seleziona un file o prova un esempio per vedere l'anteprima."
     },
     id: {
+      rotationAngle: "Sudut putar (90°, 180°, atau 270°)", cropMargin: "Margin yang dipangkas (dalam poin)", organizePageOrder: "Urutan halaman, pisahkan dengan koma (halaman boleh diulang)",
       mergeSeparator: "Sisipkan halaman pemisah berjudul di antara berkas", splitPageRange: "Rentang halaman (mis. 1-2, odd untuk ganjil, even untuk genap)",
       "skipContent": "Lompat ke konten",
       "accountTitle": "Akun",
@@ -363,6 +370,7 @@
       "emptyPreview": "Pilih file atau coba contoh untuk melihat pratinjau."
     },
     hi: {
+      rotationAngle: "घुमाने का कोण (90°, 180° या 270°)", cropMargin: "काटने वाला मार्जिन (पॉइंट में)", organizePageOrder: "पेजों का क्रम, कॉमा से अलग करें (पेज दोहरा सकते हैं)",
       mergeSeparator: "फ़ाइलों के बीच शीर्षक वाला विभाजक पेज जोड़ें", splitPageRange: "पेज रेंज (जैसे 1-2, विषम के लिए odd, सम के लिए even)",
       "skipContent": "सामग्री पर जाएँ",
       "accountTitle": "खाता",
@@ -420,6 +428,7 @@
       "emptyPreview": "पूर्वावलोकन देखने के लिए फ़ाइल चुनें या नमूना आज़माएँ।"
     },
     nl: {
+      rotationAngle: "Rotatiehoek (90°, 180° of 270°)", cropMargin: "Weg te snijden marge (in punten)", organizePageOrder: "Paginavolgorde, gescheiden door komma’s (herhaling toegestaan)",
       mergeSeparator: "Voeg een scheidingspagina met titel in tussen bestanden", splitPageRange: "Paginabereik (bijv. 1-2, odd voor oneven, even voor even)",
       "skipContent": "Naar inhoud",
       "accountTitle": "Account",
@@ -477,6 +486,7 @@
       "emptyPreview": "Kies een bestand of probeer een voorbeeld om de weergave te bekijken."
     },
     pl: {
+      rotationAngle: "Kąt obrotu (90°, 180° lub 270°)", cropMargin: "Margines do przycięcia (w punktach)", organizePageOrder: "Kolejność stron, oddziel przecinkami (powtórzenia dozwolone)",
       mergeSeparator: "Wstaw stronę rozdzielającą z tytułem między plikami", splitPageRange: "Zakres stron (np. 1-2, odd dla nieparzystych, even dla parzystych)",
       "skipContent": "Przejdź do treści",
       "accountTitle": "Konto",
@@ -534,6 +544,7 @@
       "emptyPreview": "Wybierz plik lub wypróbuj przykład, aby zobaczyć podgląd."
     },
     vi: {
+      rotationAngle: "Góc xoay (90°, 180° hoặc 270°)", cropMargin: "Lề cần cắt (tính bằng điểm)", organizePageOrder: "Thứ tự trang, phân cách bằng dấu phẩy (có thể lặp lại trang)",
       mergeSeparator: "Chèn trang phân cách có tiêu đề giữa các tệp", splitPageRange: "Phạm vi trang (ví dụ: 1-2, odd cho trang lẻ, even cho trang chẵn)",
       "skipContent": "Chuyển đến nội dung",
       "accountTitle": "Tài khoản",
@@ -591,6 +602,7 @@
       "emptyPreview": "Chọn tệp hoặc thử tệp mẫu để xem trước."
     },
     "ja": {
+      rotationAngle: "回転角度（90°、180°、270°）", cropMargin: "切り取る余白（ポイント）", organizePageOrder: "ページの順序（カンマ区切り、同じページを繰り返し指定可）",
       mergeSeparator: "ファイルの間にタイトル付きの区切りページを挿入", splitPageRange: "ページ範囲（例：1-2、奇数は odd、偶数は even）",
       "skipContent": "コンテンツへ移動",
       "accountTitle": "アカウント",
@@ -648,6 +660,7 @@
       "emptyPreview": "ファイルを選ぶか、サンプルを試すとプレビューが表示されます。"
     },
     "ko": {
+      rotationAngle: "회전 각도 (90°, 180° 또는 270°)", cropMargin: "자를 여백 (포인트 단위)", organizePageOrder: "페이지 순서, 쉼표로 구분 (중복 가능)",
       mergeSeparator: "파일 사이에 제목이 있는 구분 페이지 삽입", splitPageRange: "페이지 범위 (예: 1-2, 홀수는 odd, 짝수는 even)",
       "skipContent": "콘텐츠로 건너뛰기",
       "accountTitle": "계정",
@@ -705,6 +718,7 @@
       "emptyPreview": "파일을 선택하거나 샘플을 사용해 미리 보세요."
     },
     "zh-Hans": {
+      rotationAngle: "旋转角度（90°、180° 或 270°）", cropMargin: "裁剪边距（单位：点）", organizePageOrder: "页面顺序，用逗号分隔（允许重复选页）",
       mergeSeparator: "在文件之间插入带标题的分隔页", splitPageRange: "页码范围（例如 1-2，奇数页填 odd，偶数页填 even）",
       "skipContent": "跳至内容",
       "accountTitle": "账户",
@@ -762,6 +776,7 @@
       "emptyPreview": "选择文件或试用示例以查看预览。"
     },
     "tr": {
+      rotationAngle: "Döndürme açısı (90°, 180° veya 270°)", cropMargin: "Kesilecek kenar boşluğu (puan)", organizePageOrder: "Sayfa sırası, virgülle ayırın (sayfalar tekrarlanabilir)",
       mergeSeparator: "Dosyaların arasına başlıklı ayırıcı sayfa ekle", splitPageRange: "Sayfa aralığı (ör. 1-2, tek sayfalar için odd, çift sayfalar için even)",
       "skipContent": "İçeriğe geç",
       "accountTitle": "Hesap",
@@ -819,6 +834,7 @@
       "emptyPreview": "Önizlemeyi görmek için bir dosya seçin veya örneği deneyin."
     },
     "ru": {
+      rotationAngle: "Угол поворота (90°, 180° или 270°)", cropMargin: "Ширина обрезаемого поля (в пунктах)", organizePageOrder: "Порядок страниц через запятую (страницы можно повторять)",
       mergeSeparator: "Вставить между файлами страницу-разделитель с заголовком", splitPageRange: "Диапазон страниц (например, 1-2, odd для нечётных, even для чётных)",
       "skipContent": "Перейти к содержимому",
       "accountTitle": "Аккаунт",
@@ -876,6 +892,7 @@
       "emptyPreview": "Выберите файл или попробуйте пример для предварительного просмотра."
     },
     "uk": {
+      rotationAngle: "Кут повороту (90°, 180° або 270°)", cropMargin: "Ширина поля для обрізання (у пунктах)", organizePageOrder: "Порядок сторінок через кому (сторінки можна повторювати)",
       mergeSeparator: "Вставити між файлами сторінку-роздільник із заголовком", splitPageRange: "Діапазон сторінок (наприклад, 1-2, odd для непарних, even для парних)",
       "skipContent": "Перейти до вмісту",
       "accountTitle": "Обліковий запис",
@@ -933,6 +950,7 @@
       "emptyPreview": "Виберіть файл або спробуйте приклад для попереднього перегляду."
     },
     "sv": {
+      rotationAngle: "Rotationsvinkel (90°, 180° eller 270°)", cropMargin: "Marginal att beskära (i punkter)", organizePageOrder: "Sidordning, separera med kommatecken (sidor får upprepas)",
       mergeSeparator: "Infoga en avdelarsida med rubrik mellan filerna", splitPageRange: "Sidintervall (t.ex. 1-2, odd för udda, even för jämna)",
       "skipContent": "Hoppa till innehållet",
       "accountTitle": "Konto",
@@ -990,6 +1008,7 @@
       "emptyPreview": "Välj en fil eller prova ett exempel för att se en förhandsgranskning."
     },
     "bn": {
+      rotationAngle: "ঘোরানোর কোণ (90°, 180° বা 270°)", cropMargin: "যতটুকু মার্জিন ছাঁটবেন (পয়েন্টে)", organizePageOrder: "পৃষ্ঠার ক্রম, কমা দিয়ে আলাদা করুন (একই পৃষ্ঠা আবার দেওয়া যাবে)",
       mergeSeparator: "ফাইলগুলোর মাঝে শিরোনামসহ বিভাজক পৃষ্ঠা যোগ করুন", splitPageRange: "পৃষ্ঠার পরিসর (যেমন 1-2, বিজোড়ের জন্য odd, জোড়ের জন্য even)",
       "skipContent": "মূল বিষয়বস্তুতে যান",
       "accountTitle": "অ্যাকাউন্ট",
@@ -1047,6 +1066,7 @@
       "emptyPreview": "প্রিভিউ দেখতে ফাইল বাছুন অথবা নমুনা চেষ্টা করুন।"
     },
     es: {
+      rotationAngle: "Ángulo de giro (90°, 180° o 270°)", cropMargin: "Margen que se recortará (puntos)", organizePageOrder: "Orden de las páginas, separadas por comas (se pueden repetir)",
       mergeSeparator: "Insertar una página separadora con título entre archivos", splitPageRange: "Intervalo de páginas (p. ej., 1-2, odd para impares, even para pares)",
       skipContent: "Saltar al contenido",
       accountTitle: "Cuenta", continueGoogle: "Continuar con Google", superAdmin: "Superadministración", signOut: "Cerrar sesión", accountSetup: "El acceso con Google está pendiente de configuración en la vista privada.", accountRetry: "No se pudo iniciar sesión con Google. Vuelve a intentarlo.", accountWelcome: "Inicia sesión o crea una cuenta con Google.", accountUnavailable: "La información de la cuenta no está disponible.",
@@ -1065,6 +1085,7 @@
       preview: "Vista previa", emptyPreview: "Selecciona un archivo o prueba un ejemplo para ver la vista previa."
     },
     fr: {
+      rotationAngle: "Angle de rotation (90°, 180° ou 270°)", cropMargin: "Marge à rogner (en points)", organizePageOrder: "Ordre des pages, séparées par des virgules (répétitions possibles)",
       mergeSeparator: "Insérer une page de séparation avec un titre entre les fichiers", splitPageRange: "Plage de pages (ex. 1-2, odd pour impaires, even pour paires)",
       skipContent: "Aller au contenu",
       accountTitle: "Compte", continueGoogle: "Continuer avec Google", superAdmin: "Super-administration", signOut: "Se déconnecter", accountSetup: "La connexion Google attend la configuration de l’aperçu privé.", accountRetry: "La connexion avec Google a échoué. Réessayez.", accountWelcome: "Connectez-vous ou créez un compte avec Google.", accountUnavailable: "Les informations du compte sont indisponibles.",
@@ -1166,6 +1187,26 @@
   };
 
   const commonToolNames = {
+    "crop-pdf": [
+      "قص صفحات PDF",
+      "PDF کے صفحات تراشیں",
+      "PDF-Seiten zuschneiden",
+      "Recortar páginas do PDF",
+      "Ritaglia le pagine del PDF",
+      "Pangkas halaman PDF",
+      "PDF पेज क्रॉप करें",
+      "PDF-pagina’s bijsnijden",
+      "Przytnij strony PDF",
+      "Cắt lề trang PDF",
+      "PDF の余白を切り取る",
+      "PDF 페이지 여백 자르기",
+      "裁剪 PDF 页面",
+      "PDF sayfalarını kırp",
+      "Обрезать поля PDF",
+      "Обрізати поля PDF",
+      "Beskär PDF-sidor",
+      "PDF পৃষ্ঠার মার্জিন ছাঁটুন"
+    ],
     "organize-pdf": [
       "ترتيب صفحات PDF",
       "PDF صفحات ترتیب دیں",
@@ -1349,101 +1390,141 @@
   };
   const toolDescriptions = {
     "es": {
+      "rotate-pdf": "Gira todas las páginas de forma permanente 90°, 180° o 270°.",
+      "crop-pdf": "Recorta el mismo margen en todas las páginas para que se impriman mejor.",
       "merge-pdf": "Combina varios documentos PDF en un solo archivo.",
       "split-pdf": "Guarda páginas seleccionadas, intervalos o todas las páginas pares o impares en un PDF nuevo.",
       "organize-pdf": "Crea un PDF con las páginas en el orden que prefieras y repite las que necesites.",
     },
     "fr": {
+      "rotate-pdf": "Faites pivoter définitivement toutes les pages de 90°, 180° ou 270°.",
+      "crop-pdf": "Rognez la même marge sur toutes les pages pour une impression plus nette.",
       "merge-pdf": "Fusionnez plusieurs documents PDF en un seul fichier.",
       "split-pdf": "Enregistrez des pages, des plages ou toutes les pages paires ou impaires dans un nouveau PDF.",
       "organize-pdf": "Créez un PDF dans l’ordre de votre choix et répétez des pages si nécessaire.",
     },
     "ar": {
+      "rotate-pdf": "أدر جميع الصفحات بشكل دائم بمقدار 90° أو 180° أو 270°.",
+      "crop-pdf": "اقتطع الهامش نفسه من جميع الصفحات للحصول على طباعة أوضح.",
       "merge-pdf": "ادمج عدة مستندات PDF في ملف واحد.",
       "split-pdf": "احفظ صفحات محددة أو نطاقات أو جميع الصفحات الفردية أو الزوجية في ملف PDF جديد.",
       "organize-pdf": "أنشئ ملف PDF بترتيب صفحات مخصص مع إمكانية تكرار الصفحات.",
     },
     "ur": {
+      "rotate-pdf": "تمام صفحات کو مستقل طور پر 90°، 180° یا 270° گھمائیں۔",
+      "crop-pdf": "بہتر پرنٹنگ کے لیے ہر صفحے سے ایک جتنا حاشیہ تراشیں۔",
       "merge-pdf": "متعدد PDF دستاویزات کو ایک فائل میں ضم کریں۔",
       "split-pdf": "منتخب صفحات، صفحاتی حدود یا تمام طاق یا جفت صفحات کو نئی PDF میں محفوظ کریں۔",
       "organize-pdf": "اپنی پسند کی صفحاتی ترتیب میں PDF بنائیں اور ضرورت ہو تو صفحات دہرائیں۔",
     },
     "de": {
+      "rotate-pdf": "Drehen Sie alle Seiten dauerhaft um 90°, 180° oder 270°.",
+      "crop-pdf": "Schneiden Sie auf allen Seiten gleich viel Rand ab, um den Ausdruck zu verbessern.",
       "merge-pdf": "Führen Sie mehrere PDF-Dokumente in einer Datei zusammen.",
       "split-pdf": "Speichern Sie ausgewählte Seiten, Seitenbereiche oder alle geraden oder ungeraden Seiten als neue PDF-Datei.",
       "organize-pdf": "Erstellen Sie eine PDF-Datei in eigener Seitenreihenfolge und wiederholen Sie bei Bedarf einzelne Seiten.",
     },
     "pt": {
+      "rotate-pdf": "Gire todas as páginas permanentemente em 90°, 180° ou 270°.",
+      "crop-pdf": "Corte a mesma margem de todas as páginas para melhorar a impressão.",
       "merge-pdf": "Junte vários documentos PDF em um único arquivo.",
       "split-pdf": "Salve páginas selecionadas, intervalos ou todas as páginas pares ou ímpares em um novo PDF.",
       "organize-pdf": "Crie um PDF com as páginas na ordem que quiser e repita páginas se necessário.",
     },
     "it": {
+      "rotate-pdf": "Ruota in modo permanente tutte le pagine di 90°, 180° o 270°.",
+      "crop-pdf": "Ritaglia lo stesso margine da ogni pagina per migliorare la stampa.",
       "merge-pdf": "Unisci più documenti PDF in un unico file.",
       "split-pdf": "Salva singole pagine, intervalli o tutte le pagine pari o dispari in un nuovo PDF.",
       "organize-pdf": "Crea un PDF nell’ordine che preferisci e ripeti le pagine se necessario.",
     },
     "id": {
+      "rotate-pdf": "Putar semua halaman secara permanen sebesar 90°, 180°, atau 270°.",
+      "crop-pdf": "Pangkas margin yang sama dari setiap halaman agar hasil cetak lebih rapi.",
       "merge-pdf": "Gabungkan beberapa dokumen PDF menjadi satu berkas.",
       "split-pdf": "Simpan halaman pilihan, rentang halaman, atau semua halaman ganjil atau genap ke PDF baru.",
       "organize-pdf": "Buat PDF dengan urutan halaman pilihan Anda dan ulangi halaman bila perlu.",
     },
     "hi": {
+      "rotate-pdf": "सभी पेजों को स्थायी रूप से 90°, 180° या 270° घुमाएँ।",
+      "crop-pdf": "बेहतर प्रिंट के लिए हर पेज से बराबर मार्जिन काटें।",
       "merge-pdf": "कई PDF दस्तावेज़ों को एक फ़ाइल में जोड़ें।",
       "split-pdf": "चुने हुए पेज, पेज रेंज या सभी विषम या सम पेजों को नई PDF में सेव करें।",
       "organize-pdf": "पेजों को अपने पसंदीदा क्रम में रखकर PDF बनाएँ और ज़रूरत हो तो पेज दोहराएँ।",
     },
     "nl": {
+      "rotate-pdf": "Draai alle pagina’s permanent 90°, 180° of 270°.",
+      "crop-pdf": "Snijd bij elke pagina dezelfde marge weg voor een nettere afdruk.",
       "merge-pdf": "Voeg meerdere PDF-documenten samen tot één bestand.",
       "split-pdf": "Sla geselecteerde pagina’s, paginabereiken of alle even of oneven pagina’s op als een nieuwe PDF.",
       "organize-pdf": "Maak een PDF met een eigen paginavolgorde en herhaal zo nodig pagina’s.",
     },
     "pl": {
+      "rotate-pdf": "Obróć trwale wszystkie strony o 90°, 180° lub 270°.",
+      "crop-pdf": "Przytnij taki sam margines na każdej stronie, aby poprawić wygląd wydruku.",
       "merge-pdf": "Połącz kilka dokumentów PDF w jeden plik.",
       "split-pdf": "Zapisz wybrane strony, zakresy lub wszystkie strony parzyste albo nieparzyste w nowym pliku PDF.",
       "organize-pdf": "Utwórz PDF z własną kolejnością stron i w razie potrzeby powtórz wybrane strony.",
     },
     "vi": {
+      "rotate-pdf": "Xoay vĩnh viễn tất cả các trang 90°, 180° hoặc 270°.",
+      "crop-pdf": "Cắt lề đều trên tất cả các trang để bản in gọn hơn.",
       "merge-pdf": "Ghép nhiều tài liệu PDF thành một tệp.",
       "split-pdf": "Lưu các trang đã chọn, phạm vi trang hoặc tất cả các trang lẻ hay trang chẵn vào một tệp PDF mới.",
       "organize-pdf": "Tạo tệp PDF theo thứ tự trang tùy chọn và lặp lại trang nếu cần.",
     },
     "ja": {
+      "rotate-pdf": "すべてのページを 90°、180°、または 270° 回転し、PDF に反映します。",
+      "crop-pdf": "全ページの余白を同じ幅だけ切り取り、印刷時の見栄えを整えます。",
       "merge-pdf": "複数の PDF 文書を 1 つのファイルにまとめます。",
       "split-pdf": "指定したページ、ページ範囲、または奇数・偶数ページを新しい PDF に保存します。",
       "organize-pdf": "ページを好きな順序に並べて PDF を作成します。同じページを繰り返すこともできます。",
     },
     "ko": {
+      "rotate-pdf": "모든 페이지를 90°, 180° 또는 270° 회전하여 PDF에 반영합니다.",
+      "crop-pdf": "더 깔끔한 인쇄를 위해 모든 페이지에서 같은 크기의 여백을 잘라냅니다.",
       "merge-pdf": "여러 PDF 문서를 하나의 파일로 합칩니다.",
       "split-pdf": "선택한 페이지, 페이지 범위 또는 모든 홀수나 짝수 페이지를 새 PDF로 저장합니다.",
       "organize-pdf": "원하는 페이지 순서로 PDF를 만들고 필요에 따라 페이지를 반복합니다.",
     },
     "zh-Hans": {
+      "rotate-pdf": "将所有页面永久旋转 90°、180° 或 270°。",
+      "crop-pdf": "裁去每页相同宽度的页边距，让打印效果更整齐。",
       "merge-pdf": "将多个 PDF 文档合并成一个文件。",
       "split-pdf": "将所选页面、页面范围或所有奇数页或偶数页保存为新的 PDF。",
       "organize-pdf": "按自定义页面顺序创建 PDF，也可重复添加同一页面。",
     },
     "tr": {
+      "rotate-pdf": "Tüm sayfaları kalıcı olarak 90°, 180° veya 270° döndürün.",
+      "crop-pdf": "Daha düzgün bir baskı için her sayfadan aynı miktarda kenar boşluğu kesin.",
       "merge-pdf": "Birden fazla PDF belgesini tek dosyada birleştirin.",
       "split-pdf": "Seçili sayfaları, sayfa aralıklarını veya tüm tek ya da çift sayfaları yeni bir PDF olarak kaydedin.",
       "organize-pdf": "Sayfaları istediğiniz sırayla düzenleyerek bir PDF oluşturun ve gerekirse sayfaları tekrarlayın.",
     },
     "ru": {
+      "rotate-pdf": "Поверните все страницы на 90°, 180° или 270° и сохраните изменения в PDF.",
+      "crop-pdf": "Обрежьте одинаковые поля на всех страницах, чтобы аккуратнее напечатать документ.",
       "merge-pdf": "Объедините несколько документов PDF в один файл.",
       "split-pdf": "Сохраните выбранные страницы, диапазоны или все чётные или нечётные страницы в новом PDF.",
       "organize-pdf": "Создайте PDF с нужным порядком страниц и при необходимости повторите отдельные страницы.",
     },
     "uk": {
+      "rotate-pdf": "Поверніть усі сторінки на 90°, 180° або 270° і збережіть зміни в PDF.",
+      "crop-pdf": "Обріжте однакові поля на всіх сторінках, щоб документ краще виглядав у друці.",
       "merge-pdf": "Об’єднайте кілька документів PDF в один файл.",
       "split-pdf": "Збережіть вибрані сторінки, діапазони або всі парні чи непарні сторінки в новому PDF.",
       "organize-pdf": "Створіть PDF із власним порядком сторінок і за потреби повторіть окремі сторінки.",
     },
     "sv": {
+      "rotate-pdf": "Rotera alla sidor permanent med 90°, 180° eller 270°.",
+      "crop-pdf": "Beskär lika mycket av marginalen på varje sida för snyggare utskrifter.",
       "merge-pdf": "Slå ihop flera PDF-dokument till en enda fil.",
       "split-pdf": "Spara valda sidor, sidintervall eller alla udda eller jämna sidor i en ny PDF.",
       "organize-pdf": "Skapa en PDF med egen sidordning och upprepa sidor vid behov.",
     },
     "bn": {
+      "rotate-pdf": "সব পৃষ্ঠা স্থায়ীভাবে 90°, 180° বা 270° ঘোরান।",
+      "crop-pdf": "পরিপাটি প্রিন্টের জন্য প্রতি পৃষ্ঠা থেকে সমান মার্জিন ছেঁটে ফেলুন।",
       "merge-pdf": "একাধিক PDF নথি একটিমাত্র ফাইলে একত্র করুন।",
       "split-pdf": "বাছাই করা পৃষ্ঠা, পৃষ্ঠার পরিসর বা সব জোড় কিংবা বিজোড় পৃষ্ঠা নতুন PDF হিসেবে সংরক্ষণ করুন।",
       "organize-pdf": "নিজের পছন্দের পৃষ্ঠা-ক্রমে PDF তৈরি করুন এবং প্রয়োজনে কোনো পৃষ্ঠা একাধিকবার রাখুন।",
