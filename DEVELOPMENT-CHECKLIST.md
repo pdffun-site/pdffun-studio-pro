@@ -10,13 +10,18 @@
 - [x] Verify the development-only [GitHub Actions run](https://github.com/pdffun-site/pdffun-studio-pro/actions/runs/48852541965) on `991b361`. It passed 18 Node checks, 116 Chromium tool and site checks, and four Chromium identity and analytics checks. This includes 101 tool outputs and two new mobile RTL checks.
 - [ ] Complete production performance and Core Web Vitals verification.
 - [x] Add right-to-left rendering and 53 shared interface translations for Arabic and Urdu, plus localized names for eight common tools.
+- [x] Expand the shared interface to seven languages with German and Portuguese, including common tool names and keyboard skip navigation.
 - [ ] Complete 20+ languages, including the remaining Arabic and Urdu tool names, descriptions, tool-specific controls, help and legal pages.
+- [x] Prepare PWA icons and launcher shortcuts with Android release prerequisites. See [Android preparation](ANDROID-RELEASE.md).
 - [ ] Build and install-test an Android APK with Android SDK tooling.
 - [x] Audit production and development dependencies. GitHub Actions ran npm audit and reported zero vulnerabilities for this lockfile.
 - [ ] Repeat the advisory audit before release.
 - [ ] Verify public indexing and live AdSense readiness with the intended hosting and publisher settings.
 
 ## Private rollout
+
+- [x] Add Windows **VerifyPrepared** mode to check the existing private files and local config without a reinstall, rebuild, or config rewrite.
+- [ ] Confirm the local preflight and Free-plan details. Remote migrations, Worker provisioning and hostname activation require explicit approval.
 
 - [x] Verify active owner-only Worker, environment revision 10, and an archived rollback version. Previous live OAuth rotation, admin authorization and logout checks are recorded in the [security checklist](SECURITY-CHECKLIST.md).
 - [ ] Restore Sites Git source access. The previous retry returned 502. The current Cloud executor failed to initialize, so a fresh authenticated Git retry is pending.
