@@ -100,8 +100,8 @@
       "add-header-footer": `<label class="block text-xs font-bold">Header text<input id="optExtra" class="w-full border rounded p-2" value="Document" /></label>`,
       "page-numbers": `<label class="block">Position <select id="optExtra"><option value="bottom-center">Bottom center</option><option value="bottom-right">Bottom right</option><option value="top-right">Top right</option></select></label>`,
       "pdf-to-png": `<label class="block">Page number <input id="optExtra" type="number" min="1" value="1"></label>`,
-      "merge-pdf": `<label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="optMergeSep" type="checkbox" class="rounded text-rose-600" /> Insert clean title separator page between files</label>`,
-      "split-pdf": `<div><label for="optSplitRange" class="block text-xs font-bold text-slate-700 mb-1">Page Range (e.g. 1-2, odd, even)</label><input id="optSplitRange" type="text" value="1-2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" /></div>`,
+      "merge-pdf": `<label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input id="optMergeSep" type="checkbox" class="rounded text-rose-600" /> <span data-i18n="mergeSeparator"></span></label>`,
+      "split-pdf": `<div><label for="optSplitRange" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="splitPageRange"></label><input id="optSplitRange" type="text" value="1-2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" /></div>`,
       "barcode-generator": `
         <div class="space-y-3">
           <div>
@@ -174,6 +174,7 @@
 
     box.innerHTML = map[toolId] || window.PDFFunPublishing.options[toolId] || window.PDFFunWorkflows.options[toolId] || window.PDFFunPrint.options[toolId] || window.PDFFunAdvanced.options[toolId] || window.PDFFunExtra?.options[toolId] || "";
     box.hidden = !box.innerHTML;
+    window.PDFFunLocale.render(box);
 
   }
 
@@ -196,10 +197,8 @@
     }
 
     const titleEl = document.getElementById("activeToolTitle");
-    const descEl = document.getElementById("activeToolDesc");
     const iconEl = document.getElementById("activeToolIcon");
-    if (titleEl) titleEl.textContent = window.PDFFunLocale.toolName(tool);
-    if (descEl) descEl.textContent = tool.desc;
+    updateToolCopy(tool);
     if (iconEl) {
       iconEl.className = `w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${tool.accent}`;
       iconEl.innerHTML = window.hybridIcon(tool.id);
@@ -250,6 +249,15 @@
       specialPanel.classList.add("hidden");
       specialPanel.innerHTML = "";
     }
+  }
+
+  function updateToolCopy(tool) {
+    const locale = window.PDFFunLocale;
+    const { text, lang } = locale.toolDescription(tool);
+    byId("activeToolTitle").textContent = locale.toolName(tool);
+    const description = byId("activeToolDesc");
+    description.textContent = text;
+    description.lang = lang;
   }
 
   function updateFavoriteButton() {
@@ -948,7 +956,7 @@
     });
     window.addEventListener("pdffun:locale", () => {
       if (byId("toolWorkspaceView").classList.contains("hidden")) return;
-      byId("activeToolTitle").textContent = window.PDFFunLocale.toolName(activeTool());
+      updateToolCopy(activeTool());
       updateFavoriteButton();
     });
     byId("closeWorkspace").addEventListener("click", () => {

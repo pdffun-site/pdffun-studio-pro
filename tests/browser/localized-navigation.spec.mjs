@@ -46,3 +46,49 @@ for (const language of [
     await expect(page.locator("#activeToolTitle")).toHaveText(language.merge);
   });
 }
+
+test("tool catalog coverage matches the 21 enabled languages", async ({ page }) => {
+  await page.goto("/");
+  const coverage = await page.evaluate(() => {
+    const locale = window.PDFFunLocale;
+    const tools = window.PDFFun.TOOLS;
+    const languages = [...document.querySelector("#pdffunLocale").options].map(option => option.value);
+    const controlKeys = ["selectFiles", "run", "sample", "download", "mergeSeparator", "splitPageRange"];
+    return languages.filter(code => code !== "en").map(code => {
+      locale.change(code);
+      return {
+        code,
+        names: tools.filter(tool => locale.toolName(tool) !== tool.name).length,
+        descriptions: tools.filter(tool => locale.toolDescription(tool).lang === code).map(tool => tool.id),
+        controls: controlKeys.every(key => locale.get(key)?.trim()),
+      };
+    });
+  });
+
+  expect(coverage).toHaveLength(20);
+  for (const language of coverage) {
+    expect(language.names, language.code).toBe(["es", "fr"].includes(language.code) ? 101 : 9);
+    expect(language.descriptions.sort(), language.code).toEqual(["merge-pdf", "organize-pdf", "split-pdf"]);
+    expect(language.controls, language.code).toBe(true);
+  }
+});
+
+test("translated descriptions are searchable and split options survive a language change", async ({ page }) => {
+  await page.goto("/?tool=split-pdf");
+  const range = page.locator("#optSplitRange");
+  await range.fill("odd");
+  await page.locator("#pdffunLocale").selectOption("ja");
+  await expect(range).toHaveAccessibleName("ページ範囲（例：1-2、奇数は odd、偶数は even）");
+  await expect(range).toHaveValue("odd");
+  await expect(page.locator("#activeToolDesc")).toHaveAttribute("lang", "ja");
+  await expect(page.locator("#activeToolDesc")).toContainText("新しい PDF に保存します");
+  await expect(page.locator('[data-tool-id="rotate-pdf"] p')).toHaveAttribute("lang", "en");
+  await page.locator("#closeWorkspace").click();
+  await page.locator("#searchInput").fill("同じページを繰り返す");
+  const card = page.locator(".tool-card");
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute("data-tool-id", "organize-pdf");
+  await expect(card.getByRole("heading")).toHaveText("PDF のページを並べ替え");
+  await page.goto("/?tool=merge-pdf");
+  await expect(page.locator("#optMergeSep")).toHaveAccessibleName("ファイルの間にタイトル付きの区切りページを挿入");
+});

@@ -3,6 +3,7 @@
 
   const translations = {
     en: {
+      mergeSeparator: "Insert a title separator page between files", splitPageRange: "Page range (e.g. 1-2, odd, even)",
       skipContent: "Skip to content",
       accountTitle: "Account", continueGoogle: "Continue with Google", superAdmin: "Super Admin", signOut: "Sign out", accountSetup: "Google sign-in is awaiting private preview configuration.", accountRetry: "Google sign-in failed. Try again.", accountWelcome: "Sign in or create an account with Google.", accountUnavailable: "Account information is unavailable.",
       usageTitle: "Usage analytics", usageChoice: "Share completed tool counts", usageDetails: "Share the tool name and a daily count. Guest counts are grouped without guest IDs. Signed-in counts are linked to your account. Documents and filenames stay on your device.",
@@ -20,6 +21,7 @@
       preview: "Preview", emptyPreview: "Select a file or try a sample to see a preview."
     },
     ar: {
+      mergeSeparator: "إدراج صفحة فاصلة بعنوان بين الملفات", splitPageRange: "نطاق الصفحات (مثال: 1-2، أو odd للفردية، أو even للزوجية)",
       skipContent: "انتقل إلى المحتوى",
       "accountTitle": "الحساب",
       "continueGoogle": "المتابعة باستخدام Google",
@@ -76,6 +78,7 @@
       "emptyPreview": "اختر ملفًا أو جرّب مثالًا لعرض المعاينة.",
     },
     ur: {
+      mergeSeparator: "فائلوں کے درمیان عنوان والا جداکار صفحہ شامل کریں", splitPageRange: "صفحات کی حد (مثلاً 1-2، طاق کے لیے odd اور جفت کے لیے even)",
       skipContent: "مواد پر جائیں",
       "accountTitle": "اکاؤنٹ",
       "continueGoogle": "Google کے ساتھ جاری رکھیں",
@@ -132,6 +135,7 @@
       "emptyPreview": "پیش منظر کے لیے فائل منتخب کریں یا نمونہ آزمائیں۔",
     },
     de: {
+      mergeSeparator: "Titelseite als Trennblatt zwischen Dateien einfügen", splitPageRange: "Seitenbereich (z. B. 1-2, odd für ungerade, even für gerade Seiten)",
       "accountTitle": "Konto",
       "continueGoogle": "Mit Google fortfahren",
       "superAdmin": "Super-Admin",
@@ -188,6 +192,7 @@
       "skipContent": "Zum Inhalt springen",
     },
     pt: {
+      mergeSeparator: "Inserir uma página separadora com título entre os arquivos", splitPageRange: "Intervalo de páginas (ex.: 1-2, odd para ímpares, even para pares)",
       "accountTitle": "Conta",
       "continueGoogle": "Continuar com o Google",
       "superAdmin": "Superadministrador",
@@ -244,6 +249,7 @@
       "skipContent": "Pular para o conteúdo",
     },
     it: {
+      mergeSeparator: "Inserisci una pagina di separazione con titolo tra i file", splitPageRange: "Intervallo di pagine (es. 1-2, odd per dispari, even per pari)",
       "skipContent": "Vai al contenuto",
       "accountTitle": "Account",
       "continueGoogle": "Continua con Google",
@@ -300,6 +306,7 @@
       "emptyPreview": "Seleziona un file o prova un esempio per vedere l'anteprima."
     },
     id: {
+      mergeSeparator: "Sisipkan halaman pemisah berjudul di antara berkas", splitPageRange: "Rentang halaman (mis. 1-2, odd untuk ganjil, even untuk genap)",
       "skipContent": "Lompat ke konten",
       "accountTitle": "Akun",
       "continueGoogle": "Lanjutkan dengan Google",
@@ -356,6 +363,7 @@
       "emptyPreview": "Pilih file atau coba contoh untuk melihat pratinjau."
     },
     hi: {
+      mergeSeparator: "फ़ाइलों के बीच शीर्षक वाला विभाजक पेज जोड़ें", splitPageRange: "पेज रेंज (जैसे 1-2, विषम के लिए odd, सम के लिए even)",
       "skipContent": "सामग्री पर जाएँ",
       "accountTitle": "खाता",
       "continueGoogle": "Google से जारी रखें",
@@ -412,6 +420,7 @@
       "emptyPreview": "पूर्वावलोकन देखने के लिए फ़ाइल चुनें या नमूना आज़माएँ।"
     },
     nl: {
+      mergeSeparator: "Voeg een scheidingspagina met titel in tussen bestanden", splitPageRange: "Paginabereik (bijv. 1-2, odd voor oneven, even voor even)",
       "skipContent": "Naar inhoud",
       "accountTitle": "Account",
       "continueGoogle": "Doorgaan met Google",
@@ -468,6 +477,7 @@
       "emptyPreview": "Kies een bestand of probeer een voorbeeld om de weergave te bekijken."
     },
     pl: {
+      mergeSeparator: "Wstaw stronę rozdzielającą z tytułem między plikami", splitPageRange: "Zakres stron (np. 1-2, odd dla nieparzystych, even dla parzystych)",
       "skipContent": "Przejdź do treści",
       "accountTitle": "Konto",
       "continueGoogle": "Kontynuuj z Google",
@@ -524,6 +534,7 @@
       "emptyPreview": "Wybierz plik lub wypróbuj przykład, aby zobaczyć podgląd."
     },
     vi: {
+      mergeSeparator: "Chèn trang phân cách có tiêu đề giữa các tệp", splitPageRange: "Phạm vi trang (ví dụ: 1-2, odd cho trang lẻ, even cho trang chẵn)",
       "skipContent": "Chuyển đến nội dung",
       "accountTitle": "Tài khoản",
       "continueGoogle": "Tiếp tục với Google",
@@ -580,6 +591,7 @@
       "emptyPreview": "Chọn tệp hoặc thử tệp mẫu để xem trước."
     },
     "ja": {
+      mergeSeparator: "ファイルの間にタイトル付きの区切りページを挿入", splitPageRange: "ページ範囲（例：1-2、奇数は odd、偶数は even）",
       "skipContent": "コンテンツへ移動",
       "accountTitle": "アカウント",
       "continueGoogle": "Google で続行",
@@ -636,6 +648,7 @@
       "emptyPreview": "ファイルを選ぶか、サンプルを試すとプレビューが表示されます。"
     },
     "ko": {
+      mergeSeparator: "파일 사이에 제목이 있는 구분 페이지 삽입", splitPageRange: "페이지 범위 (예: 1-2, 홀수는 odd, 짝수는 even)",
       "skipContent": "콘텐츠로 건너뛰기",
       "accountTitle": "계정",
       "continueGoogle": "Google로 계속하기",
@@ -692,6 +705,7 @@
       "emptyPreview": "파일을 선택하거나 샘플을 사용해 미리 보세요."
     },
     "zh-Hans": {
+      mergeSeparator: "在文件之间插入带标题的分隔页", splitPageRange: "页码范围（例如 1-2，奇数页填 odd，偶数页填 even）",
       "skipContent": "跳至内容",
       "accountTitle": "账户",
       "continueGoogle": "使用 Google 继续",
@@ -748,6 +762,7 @@
       "emptyPreview": "选择文件或试用示例以查看预览。"
     },
     "tr": {
+      mergeSeparator: "Dosyaların arasına başlıklı ayırıcı sayfa ekle", splitPageRange: "Sayfa aralığı (ör. 1-2, tek sayfalar için odd, çift sayfalar için even)",
       "skipContent": "İçeriğe geç",
       "accountTitle": "Hesap",
       "continueGoogle": "Google ile devam et",
@@ -804,6 +819,7 @@
       "emptyPreview": "Önizlemeyi görmek için bir dosya seçin veya örneği deneyin."
     },
     "ru": {
+      mergeSeparator: "Вставить между файлами страницу-разделитель с заголовком", splitPageRange: "Диапазон страниц (например, 1-2, odd для нечётных, even для чётных)",
       "skipContent": "Перейти к содержимому",
       "accountTitle": "Аккаунт",
       "continueGoogle": "Продолжить с Google",
@@ -860,6 +876,7 @@
       "emptyPreview": "Выберите файл или попробуйте пример для предварительного просмотра."
     },
     "uk": {
+      mergeSeparator: "Вставити між файлами сторінку-роздільник із заголовком", splitPageRange: "Діапазон сторінок (наприклад, 1-2, odd для непарних, even для парних)",
       "skipContent": "Перейти до вмісту",
       "accountTitle": "Обліковий запис",
       "continueGoogle": "Продовжити з Google",
@@ -916,6 +933,7 @@
       "emptyPreview": "Виберіть файл або спробуйте приклад для попереднього перегляду."
     },
     "sv": {
+      mergeSeparator: "Infoga en avdelarsida med rubrik mellan filerna", splitPageRange: "Sidintervall (t.ex. 1-2, odd för udda, even för jämna)",
       "skipContent": "Hoppa till innehållet",
       "accountTitle": "Konto",
       "continueGoogle": "Fortsätt med Google",
@@ -972,6 +990,7 @@
       "emptyPreview": "Välj en fil eller prova ett exempel för att se en förhandsgranskning."
     },
     "bn": {
+      mergeSeparator: "ফাইলগুলোর মাঝে শিরোনামসহ বিভাজক পৃষ্ঠা যোগ করুন", splitPageRange: "পৃষ্ঠার পরিসর (যেমন 1-2, বিজোড়ের জন্য odd, জোড়ের জন্য even)",
       "skipContent": "মূল বিষয়বস্তুতে যান",
       "accountTitle": "অ্যাকাউন্ট",
       "continueGoogle": "Google দিয়ে চালিয়ে যান",
@@ -1028,6 +1047,7 @@
       "emptyPreview": "প্রিভিউ দেখতে ফাইল বাছুন অথবা নমুনা চেষ্টা করুন।"
     },
     es: {
+      mergeSeparator: "Insertar una página separadora con título entre archivos", splitPageRange: "Intervalo de páginas (p. ej., 1-2, odd para impares, even para pares)",
       skipContent: "Saltar al contenido",
       accountTitle: "Cuenta", continueGoogle: "Continuar con Google", superAdmin: "Superadministración", signOut: "Cerrar sesión", accountSetup: "El acceso con Google está pendiente de configuración en la vista privada.", accountRetry: "No se pudo iniciar sesión con Google. Vuelve a intentarlo.", accountWelcome: "Inicia sesión o crea una cuenta con Google.", accountUnavailable: "La información de la cuenta no está disponible.",
       usageTitle: "Estadísticas de uso", usageChoice: "Compartir el número de usos completados", usageDetails: "Comparte el nombre de la herramienta y un recuento diario. Los recuentos de invitados se agrupan sin identificadores. Al iniciar sesión, los recuentos se vinculan a tu cuenta. Los documentos y sus nombres se quedan en tu dispositivo.",
@@ -1045,6 +1065,7 @@
       preview: "Vista previa", emptyPreview: "Selecciona un archivo o prueba un ejemplo para ver la vista previa."
     },
     fr: {
+      mergeSeparator: "Insérer une page de séparation avec un titre entre les fichiers", splitPageRange: "Plage de pages (ex. 1-2, odd pour impaires, even pour paires)",
       skipContent: "Aller au contenu",
       accountTitle: "Compte", continueGoogle: "Continuer avec Google", superAdmin: "Super-administration", signOut: "Se déconnecter", accountSetup: "La connexion Google attend la configuration de l’aperçu privé.", accountRetry: "La connexion avec Google a échoué. Réessayez.", accountWelcome: "Connectez-vous ou créez un compte avec Google.", accountUnavailable: "Les informations du compte sont indisponibles.",
       usageTitle: "Statistiques d’utilisation", usageChoice: "Partager le nombre d’utilisations terminées", usageDetails: "Partagez le nom de l’outil et un décompte quotidien. Les décomptes des visiteurs sont regroupés sans identifiant. Une fois connecté, les décomptes sont associés à votre compte. Les documents et leurs noms restent sur votre appareil.",
@@ -1145,6 +1166,26 @@
   };
 
   const commonToolNames = {
+    "organize-pdf": [
+      "ترتيب صفحات PDF",
+      "PDF صفحات ترتیب دیں",
+      "PDF-Seiten sortieren",
+      "Organizar páginas do PDF",
+      "Riordina le pagine PDF",
+      "Atur urutan halaman PDF",
+      "PDF पेजों का क्रम बदलें",
+      "PDF-pagina’s ordenen",
+      "Uporządkuj strony PDF",
+      "Sắp xếp các trang PDF",
+      "PDF のページを並べ替え",
+      "PDF 페이지 순서 변경",
+      "调整 PDF 页面顺序",
+      "PDF sayfalarını sırala",
+      "Упорядочить страницы PDF",
+      "Упорядкувати сторінки PDF",
+      "Ordna PDF-sidor",
+      "PDF পৃষ্ঠার ক্রম সাজান"
+    ],
     "merge-pdf": [
       "دمج ملفات PDF",
       "PDF فائلیں ضم کریں",
@@ -1306,6 +1347,108 @@
       "OCR দিয়ে PDF থেকে লেখা বের করুন"
     ]
   };
+  const toolDescriptions = {
+    "es": {
+      "merge-pdf": "Combina varios documentos PDF en un solo archivo.",
+      "split-pdf": "Guarda páginas seleccionadas, intervalos o todas las páginas pares o impares en un PDF nuevo.",
+      "organize-pdf": "Crea un PDF con las páginas en el orden que prefieras y repite las que necesites.",
+    },
+    "fr": {
+      "merge-pdf": "Fusionnez plusieurs documents PDF en un seul fichier.",
+      "split-pdf": "Enregistrez des pages, des plages ou toutes les pages paires ou impaires dans un nouveau PDF.",
+      "organize-pdf": "Créez un PDF dans l’ordre de votre choix et répétez des pages si nécessaire.",
+    },
+    "ar": {
+      "merge-pdf": "ادمج عدة مستندات PDF في ملف واحد.",
+      "split-pdf": "احفظ صفحات محددة أو نطاقات أو جميع الصفحات الفردية أو الزوجية في ملف PDF جديد.",
+      "organize-pdf": "أنشئ ملف PDF بترتيب صفحات مخصص مع إمكانية تكرار الصفحات.",
+    },
+    "ur": {
+      "merge-pdf": "متعدد PDF دستاویزات کو ایک فائل میں ضم کریں۔",
+      "split-pdf": "منتخب صفحات، صفحاتی حدود یا تمام طاق یا جفت صفحات کو نئی PDF میں محفوظ کریں۔",
+      "organize-pdf": "اپنی پسند کی صفحاتی ترتیب میں PDF بنائیں اور ضرورت ہو تو صفحات دہرائیں۔",
+    },
+    "de": {
+      "merge-pdf": "Führen Sie mehrere PDF-Dokumente in einer Datei zusammen.",
+      "split-pdf": "Speichern Sie ausgewählte Seiten, Seitenbereiche oder alle geraden oder ungeraden Seiten als neue PDF-Datei.",
+      "organize-pdf": "Erstellen Sie eine PDF-Datei in eigener Seitenreihenfolge und wiederholen Sie bei Bedarf einzelne Seiten.",
+    },
+    "pt": {
+      "merge-pdf": "Junte vários documentos PDF em um único arquivo.",
+      "split-pdf": "Salve páginas selecionadas, intervalos ou todas as páginas pares ou ímpares em um novo PDF.",
+      "organize-pdf": "Crie um PDF com as páginas na ordem que quiser e repita páginas se necessário.",
+    },
+    "it": {
+      "merge-pdf": "Unisci più documenti PDF in un unico file.",
+      "split-pdf": "Salva singole pagine, intervalli o tutte le pagine pari o dispari in un nuovo PDF.",
+      "organize-pdf": "Crea un PDF nell’ordine che preferisci e ripeti le pagine se necessario.",
+    },
+    "id": {
+      "merge-pdf": "Gabungkan beberapa dokumen PDF menjadi satu berkas.",
+      "split-pdf": "Simpan halaman pilihan, rentang halaman, atau semua halaman ganjil atau genap ke PDF baru.",
+      "organize-pdf": "Buat PDF dengan urutan halaman pilihan Anda dan ulangi halaman bila perlu.",
+    },
+    "hi": {
+      "merge-pdf": "कई PDF दस्तावेज़ों को एक फ़ाइल में जोड़ें।",
+      "split-pdf": "चुने हुए पेज, पेज रेंज या सभी विषम या सम पेजों को नई PDF में सेव करें।",
+      "organize-pdf": "पेजों को अपने पसंदीदा क्रम में रखकर PDF बनाएँ और ज़रूरत हो तो पेज दोहराएँ।",
+    },
+    "nl": {
+      "merge-pdf": "Voeg meerdere PDF-documenten samen tot één bestand.",
+      "split-pdf": "Sla geselecteerde pagina’s, paginabereiken of alle even of oneven pagina’s op als een nieuwe PDF.",
+      "organize-pdf": "Maak een PDF met een eigen paginavolgorde en herhaal zo nodig pagina’s.",
+    },
+    "pl": {
+      "merge-pdf": "Połącz kilka dokumentów PDF w jeden plik.",
+      "split-pdf": "Zapisz wybrane strony, zakresy lub wszystkie strony parzyste albo nieparzyste w nowym pliku PDF.",
+      "organize-pdf": "Utwórz PDF z własną kolejnością stron i w razie potrzeby powtórz wybrane strony.",
+    },
+    "vi": {
+      "merge-pdf": "Ghép nhiều tài liệu PDF thành một tệp.",
+      "split-pdf": "Lưu các trang đã chọn, phạm vi trang hoặc tất cả các trang lẻ hay trang chẵn vào một tệp PDF mới.",
+      "organize-pdf": "Tạo tệp PDF theo thứ tự trang tùy chọn và lặp lại trang nếu cần.",
+    },
+    "ja": {
+      "merge-pdf": "複数の PDF 文書を 1 つのファイルにまとめます。",
+      "split-pdf": "指定したページ、ページ範囲、または奇数・偶数ページを新しい PDF に保存します。",
+      "organize-pdf": "ページを好きな順序に並べて PDF を作成します。同じページを繰り返すこともできます。",
+    },
+    "ko": {
+      "merge-pdf": "여러 PDF 문서를 하나의 파일로 합칩니다.",
+      "split-pdf": "선택한 페이지, 페이지 범위 또는 모든 홀수나 짝수 페이지를 새 PDF로 저장합니다.",
+      "organize-pdf": "원하는 페이지 순서로 PDF를 만들고 필요에 따라 페이지를 반복합니다.",
+    },
+    "zh-Hans": {
+      "merge-pdf": "将多个 PDF 文档合并成一个文件。",
+      "split-pdf": "将所选页面、页面范围或所有奇数页或偶数页保存为新的 PDF。",
+      "organize-pdf": "按自定义页面顺序创建 PDF，也可重复添加同一页面。",
+    },
+    "tr": {
+      "merge-pdf": "Birden fazla PDF belgesini tek dosyada birleştirin.",
+      "split-pdf": "Seçili sayfaları, sayfa aralıklarını veya tüm tek ya da çift sayfaları yeni bir PDF olarak kaydedin.",
+      "organize-pdf": "Sayfaları istediğiniz sırayla düzenleyerek bir PDF oluşturun ve gerekirse sayfaları tekrarlayın.",
+    },
+    "ru": {
+      "merge-pdf": "Объедините несколько документов PDF в один файл.",
+      "split-pdf": "Сохраните выбранные страницы, диапазоны или все чётные или нечётные страницы в новом PDF.",
+      "organize-pdf": "Создайте PDF с нужным порядком страниц и при необходимости повторите отдельные страницы.",
+    },
+    "uk": {
+      "merge-pdf": "Об’єднайте кілька документів PDF в один файл.",
+      "split-pdf": "Збережіть вибрані сторінки, діапазони або всі парні чи непарні сторінки в новому PDF.",
+      "organize-pdf": "Створіть PDF із власним порядком сторінок і за потреби повторіть окремі сторінки.",
+    },
+    "sv": {
+      "merge-pdf": "Slå ihop flera PDF-dokument till en enda fil.",
+      "split-pdf": "Spara valda sidor, sidintervall eller alla udda eller jämna sidor i en ny PDF.",
+      "organize-pdf": "Skapa en PDF med egen sidordning och upprepa sidor vid behov.",
+    },
+    "bn": {
+      "merge-pdf": "একাধিক PDF নথি একটিমাত্র ফাইলে একত্র করুন।",
+      "split-pdf": "বাছাই করা পৃষ্ঠা, পৃষ্ঠার পরিসর বা সব জোড় কিংবা বিজোড় পৃষ্ঠা নতুন PDF হিসেবে সংরক্ষণ করুন।",
+      "organize-pdf": "নিজের পছন্দের পৃষ্ঠা-ক্রমে PDF তৈরি করুন এবং প্রয়োজনে কোনো পৃষ্ঠা একাধিকবার রাখুন।",
+    },
+  };
   const rtlLanguages = new Set(["ar", "ur"]);
   const key = "pdffun-locale";
   let language = "en";
@@ -1316,18 +1459,22 @@
 
   function get(value) { return translations[language][value] ?? translations.en[value]; }
 
-  function render() {
+  function render(root = document) {
     document.documentElement.lang = language;
     document.documentElement.dir = rtlLanguages.has(language) ? "rtl" : "ltr";
-    for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = get(node.dataset.i18n);
-    for (const node of document.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = get(node.dataset.i18nPlaceholder);
-    for (const node of document.querySelectorAll("[data-i18n-label]")) node.setAttribute("aria-label", get(node.dataset.i18nLabel));
+    for (const node of root.querySelectorAll("[data-i18n]")) node.textContent = get(node.dataset.i18n);
+    for (const node of root.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = get(node.dataset.i18nPlaceholder);
+    for (const node of root.querySelectorAll("[data-i18n-label]")) node.setAttribute("aria-label", get(node.dataset.i18nLabel));
   }
 
   window.PDFFunLocale = {
     get,
     render,
     current: () => language,
+    toolDescription(tool) {
+      const text = toolDescriptions[language]?.[tool.id];
+      return text ? { text, lang: language } : { text: tool.desc, lang: "en" };
+    },
     toolName: tool => commonToolNames[tool.id]?.[{ ar: 0, ur: 1, de: 2, pt: 3, it: 4, id: 5, hi: 6, nl: 7, pl: 8, vi: 9, "ja": 10, "ko": 11, "zh-Hans": 12, "tr": 13, "ru": 14, "uk": 15, "sv": 16, "bn": 17 }[language]] ||
       toolNames[tool.id]?.[{ es: 0, fr: 1 }[language]] || tool.name,
     change(locale) {
@@ -1338,5 +1485,5 @@
       window.dispatchEvent(new Event("pdffun:locale"));
     },
   };
-  document.addEventListener("DOMContentLoaded", render);
+  document.addEventListener("DOMContentLoaded", () => render());
 })();

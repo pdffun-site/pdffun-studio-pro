@@ -12,7 +12,7 @@
     const grid = document.getElementById("toolsGrid");
     const tools = window.PDFFun.TOOLS.filter(tool =>
       (category === "all" || tool.cat === category) &&
-      (!query || [tool.name, toolName(tool), tool.desc, tool.id].some(text => searchText(text).includes(query)))
+      (!query || [tool.name, toolName(tool), tool.desc, locale.toolDescription(tool).text, tool.id].some(text => searchText(text).includes(query)))
     );
     const cards = tools.map(tool => {
       const link = document.createElement("a");
@@ -26,8 +26,9 @@
       const heading = document.createElement("h3");
       heading.textContent = toolName(tool);
       const description = document.createElement("p");
-      description.textContent = tool.desc;
-      if (locale.current() !== "en") description.lang = "en";
+      const { text, lang } = locale.toolDescription(tool);
+      description.textContent = text;
+      description.lang = lang;
       const tag = document.createElement("span");
       tag.className = "tool-card-category";
       tag.textContent = locale.get(tool.cat);
