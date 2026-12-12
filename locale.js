@@ -3,6 +3,7 @@
 
   const translations = {
     en: {
+      skipContent: "Skip to content",
       accountTitle: "Account", continueGoogle: "Continue with Google", superAdmin: "Super Admin", signOut: "Sign out", accountSetup: "Google sign-in is awaiting private preview configuration.", accountRetry: "Google sign-in failed. Try again.", accountWelcome: "Sign in or create an account with Google.", accountUnavailable: "Account information is unavailable.",
       usageTitle: "Usage analytics", usageChoice: "Share completed tool counts", usageDetails: "Share the tool name and a daily count. Guest counts are grouped without guest IDs. Signed-in counts are linked to your account. Documents and filenames stay on your device.",
       workspace: "My workspace", workspacePrivacy: "Favorites and tool history stay in this browser. Documents and filenames are never saved here.",
@@ -19,6 +20,7 @@
       preview: "Preview", emptyPreview: "Select a file or try a sample to see a preview."
     },
     ar: {
+      skipContent: "انتقل إلى المحتوى",
       "accountTitle": "الحساب",
       "continueGoogle": "المتابعة باستخدام Google",
       "superAdmin": "المشرف العام",
@@ -74,6 +76,7 @@
       "emptyPreview": "اختر ملفًا أو جرّب مثالًا لعرض المعاينة.",
     },
     ur: {
+      skipContent: "مواد پر جائیں",
       "accountTitle": "اکاؤنٹ",
       "continueGoogle": "Google کے ساتھ جاری رکھیں",
       "superAdmin": "اعلیٰ منتظم",
@@ -128,7 +131,120 @@
       "preview": "پیش منظر",
       "emptyPreview": "پیش منظر کے لیے فائل منتخب کریں یا نمونہ آزمائیں۔",
     },
+    de: {
+      "accountTitle": "Konto",
+      "continueGoogle": "Mit Google fortfahren",
+      "superAdmin": "Super-Admin",
+      "signOut": "Abmelden",
+      "accountSetup": "Die Google-Anmeldung muss für die private Vorschau noch eingerichtet werden.",
+      "accountRetry": "Die Google-Anmeldung ist fehlgeschlagen. Versuche es erneut.",
+      "accountWelcome": "Melde dich mit Google an oder erstelle ein Konto.",
+      "accountUnavailable": "Die Kontoinformationen sind nicht verfügbar.",
+      "usageTitle": "Nutzungsstatistik",
+      "usageChoice": "Anzahl abgeschlossener Vorgänge teilen",
+      "usageDetails": "Teile den Werkzeugnamen und die tägliche Anzahl der Nutzungen. Gastzahlen werden ohne Kennungen zusammengefasst. Bei der Anmeldung werden die Zahlen deinem Konto zugeordnet. Dokumente und Dateinamen bleiben auf deinem Gerät.",
+      "workspace": "Mein Arbeitsbereich",
+      "workspacePrivacy": "Favoriten und Werkzeugverlauf bleiben in diesem Browser. Dokumente und Dateinamen werden hier nicht gespeichert.",
+      "browse": "Werkzeuge durchsuchen",
+      "favorites": "Favoriten",
+      "recent": "Zuletzt verwendet",
+      "clearHistory": "Verlauf löschen",
+      "remove": "Entfernen",
+      "emptyFavorites": "Speichere ein Werkzeug für den Schnellzugriff.",
+      "emptyRecent": "Hier erscheinen erfolgreich verwendete Werkzeuge.",
+      "all": "Alle Werkzeuge",
+      "organize": "Organisieren",
+      "convert-from": "Aus PDF konvertieren",
+      "convert-to": "In PDF konvertieren",
+      "optimize": "Komprimieren und Texterkennung",
+      "security": "Sicherheit",
+      "ai": "Analysieren",
+      "generators": "Erstellen",
+      "titleStart": "Dein PDF-Arbeitsbereich.",
+      "titleEnd": "Auf deinem Gerät.",
+      "heroDescription": "Organisiere, konvertiere und prüfe Dokumente in deinem Browser.",
+      "search": "PDF-Werkzeuge suchen",
+      "searchPlaceholder": "Werkzeuge suchen, z. B. PDF zusammenführen",
+      "toolLibrary": "Werkzeugbibliothek",
+      "privacy": "Datenschutz",
+      "free": "Kostenlos",
+      "local": "Lokale Dateiverarbeitung",
+      "watermark": "Kein erzwungenes Wasserzeichen",
+      "open": "Werkzeug öffnen",
+      "noResults": "Keine passenden Werkzeuge gefunden.",
+      "favorite": "Zu Favoriten hinzufügen",
+      "favorited": "In Favoriten gespeichert",
+      "light": "Heller Modus",
+      "dark": "Dunkler Modus",
+      "language": "Sprache",
+      "selectFiles": "Dateien auswählen",
+      "run": "Werkzeug ausführen",
+      "sample": "Beispiel ausprobieren",
+      "download": "Herunterladen",
+      "close": "Schließen",
+      "drop": "Oder Dateien hier ablegen",
+      "preview": "Vorschau",
+      "emptyPreview": "Wähle eine Datei oder probiere ein Beispiel aus.",
+      "skipContent": "Zum Inhalt springen",
+    },
+    pt: {
+      "accountTitle": "Conta",
+      "continueGoogle": "Continuar com o Google",
+      "superAdmin": "Superadministrador",
+      "signOut": "Sair",
+      "accountSetup": "O login com o Google ainda precisa ser configurado para a prévia privada.",
+      "accountRetry": "Não foi possível entrar com o Google. Tente novamente.",
+      "accountWelcome": "Entre ou crie uma conta com o Google.",
+      "accountUnavailable": "As informações da conta estão indisponíveis.",
+      "usageTitle": "Estatísticas de uso",
+      "usageChoice": "Compartilhar a contagem de usos concluídos",
+      "usageDetails": "Compartilhe o nome da ferramenta e a contagem diária. Os acessos de visitantes são agrupados sem identificadores. Ao entrar, a contagem é vinculada à sua conta. Os documentos e nomes de arquivos ficam no seu dispositivo.",
+      "workspace": "Meu espaço",
+      "workspacePrivacy": "Os favoritos e o histórico ficam neste navegador. Documentos e nomes de arquivos não são salvos aqui.",
+      "browse": "Explorar ferramentas",
+      "favorites": "Favoritos",
+      "recent": "Usadas recentemente",
+      "clearHistory": "Limpar histórico",
+      "remove": "Remover",
+      "emptyFavorites": "Salve uma ferramenta para acessá-la rapidamente.",
+      "emptyRecent": "As ferramentas usadas com sucesso aparecerão aqui.",
+      "all": "Todas as ferramentas",
+      "organize": "Organizar",
+      "convert-from": "Converter de PDF",
+      "convert-to": "Converter para PDF",
+      "optimize": "Compactar e reconhecer texto",
+      "security": "Segurança",
+      "ai": "Analisar",
+      "generators": "Criar",
+      "titleStart": "Seu espaço de trabalho para PDFs.",
+      "titleEnd": "No seu dispositivo.",
+      "heroDescription": "Organize, converta e inspecione documentos no navegador.",
+      "search": "Buscar ferramentas de PDF",
+      "searchPlaceholder": "Busque ferramentas, como unir PDFs",
+      "toolLibrary": "Biblioteca de ferramentas",
+      "privacy": "Privacidade",
+      "free": "Uso gratuito",
+      "local": "Processamento local de arquivos",
+      "watermark": "Sem marca-d’água obrigatória",
+      "open": "Abrir ferramenta",
+      "noResults": "Nenhuma ferramenta correspondente.",
+      "favorite": "Adicionar aos favoritos",
+      "favorited": "Salvo nos favoritos",
+      "light": "Tema claro",
+      "dark": "Tema escuro",
+      "language": "Idioma",
+      "selectFiles": "Selecionar arquivos",
+      "run": "Executar ferramenta",
+      "sample": "Testar exemplo",
+      "download": "Baixar",
+      "close": "Fechar",
+      "drop": "Ou solte os arquivos aqui",
+      "preview": "Prévia",
+      "emptyPreview": "Selecione um arquivo ou teste um exemplo para visualizar.",
+      "skipContent": "Pular para o conteúdo",
+    },
     es: {
+      skipContent: "Saltar al contenido",
       accountTitle: "Cuenta", continueGoogle: "Continuar con Google", superAdmin: "Superadministración", signOut: "Cerrar sesión", accountSetup: "El acceso con Google está pendiente de configuración en la vista privada.", accountRetry: "No se pudo iniciar sesión con Google. Vuelve a intentarlo.", accountWelcome: "Inicia sesión o crea una cuenta con Google.", accountUnavailable: "La información de la cuenta no está disponible.",
       usageTitle: "Estadísticas de uso", usageChoice: "Compartir el número de usos completados", usageDetails: "Comparte el nombre de la herramienta y un recuento diario. Los recuentos de invitados se agrupan sin identificadores. Al iniciar sesión, los recuentos se vinculan a tu cuenta. Los documentos y sus nombres se quedan en tu dispositivo.",
       workspace: "Mi espacio", workspacePrivacy: "Los favoritos y el historial permanecen en este navegador. Aquí no se guardan documentos ni nombres de archivo.",
@@ -145,6 +261,7 @@
       preview: "Vista previa", emptyPreview: "Selecciona un archivo o prueba un ejemplo para ver la vista previa."
     },
     fr: {
+      skipContent: "Aller au contenu",
       accountTitle: "Compte", continueGoogle: "Continuer avec Google", superAdmin: "Super-administration", signOut: "Se déconnecter", accountSetup: "La connexion Google attend la configuration de l’aperçu privé.", accountRetry: "La connexion avec Google a échoué. Réessayez.", accountWelcome: "Connectez-vous ou créez un compte avec Google.", accountUnavailable: "Les informations du compte sont indisponibles.",
       usageTitle: "Statistiques d’utilisation", usageChoice: "Partager le nombre d’utilisations terminées", usageDetails: "Partagez le nom de l’outil et un décompte quotidien. Les décomptes des visiteurs sont regroupés sans identifiant. Une fois connecté, les décomptes sont associés à votre compte. Les documents et leurs noms restent sur votre appareil.",
       workspace: "Mon espace", workspacePrivacy: "Les favoris et l’historique restent dans ce navigateur. Aucun document ou nom de fichier n’est enregistré ici.",
@@ -277,6 +394,40 @@
       "OCR سے PDF کا متن نکالیں"
     ]
   };
+  const additionalToolNames = {
+    "merge-pdf": [
+      "PDFs zusammenführen",
+      "Unir PDFs"
+    ],
+    "split-pdf": [
+      "PDF teilen",
+      "Dividir PDF"
+    ],
+    "rotate-pdf": [
+      "PDF drehen",
+      "Girar PDF"
+    ],
+    "compress-pdf": [
+      "PDF verlustfrei neu speichern",
+      "Salvar PDF sem perda"
+    ],
+    "pdf-to-text": [
+      "PDF in Text umwandeln",
+      "Converter PDF em texto"
+    ],
+    "jpg-to-pdf": [
+      "JPG in PDF umwandeln",
+      "Converter JPG em PDF"
+    ],
+    "blank-pdf": [
+      "Leeres PDF erstellen",
+      "Criar PDF vazio"
+    ],
+    "ocr-pdf": [
+      "Text aus PDF erkennen",
+      "Extrair texto do PDF com OCR"
+    ]
+  };
   const rtlLanguages = new Set(["ar", "ur"]);
   const key = "pdffun-locale";
   let language = "en";
@@ -300,6 +451,7 @@
     render,
     current: () => language,
     toolName: tool => rtlToolNames[tool.id]?.[{ ar: 0, ur: 1 }[language]] ||
+      additionalToolNames[tool.id]?.[{ de: 0, pt: 1 }[language]] ||
       toolNames[tool.id]?.[{ es: 0, fr: 1 }[language]] || tool.name,
     change(locale) {
       if (!Object.hasOwn(translations, locale)) return;
