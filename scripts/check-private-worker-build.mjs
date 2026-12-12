@@ -8,10 +8,13 @@ import { build } from "esbuild";
 
 const MiB = 1024 * 1024;
 
-execFileSync(process.execPath, ["scripts/build.mjs", "--private", "--identity"], {
-  stdio: "inherit",
-  env: { ...process.env, ADSENSE_PUBLISHER_ID: "pub-0000000000000000" },
-});
+const reuse = process.argv.includes("--reuse-dist");
+if (!reuse) {
+  execFileSync(process.execPath, ["scripts/build.mjs", "--private", "--identity"], {
+    stdio: "inherit",
+    env: { ...process.env, ADSENSE_PUBLISHER_ID: "pub-0000000000000000" },
+  });
+}
 
 const assets = (await readdir("dist", { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile());
@@ -22,6 +25,7 @@ for (const filename of ["ads.txt", "sitemap.xml"]) {
   await assert.rejects(stat(join("dist", filename)), { code: "ENOENT" });
 }
 
+assert.match(await readFile("dist/studio.html", "utf8"), /name="pdffun-identity" content="enabled"/);
 const catalog = JSON.parse(await readFile("dist/usage-catalog.json", "utf8"));
 assert.equal(new Map(catalog).size, 101);
 const sizes = await Promise.all(assets.map(async entry => ({
