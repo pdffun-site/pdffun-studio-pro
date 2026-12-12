@@ -309,12 +309,13 @@ for (const tool of tools) {
 
 test("bad pages clear prior downloads and drag and drop accepts a valid PDF", async ({ page }) => {
   await page.goto("/?tool=split-pdf");
-  const data = await page.evaluateHandle(async () => {
+  const sample = await PDFDocument.create();
+  for (let i = 0; i < 3; i++) sample.addPage();
+  const data = await page.evaluateHandle(bytes => {
     const dt = new DataTransfer();
-    const bytes = await window.PDFFun.createSampleMultiPagePdf();
-    dt.items.add(new File([bytes], "dropped.pdf", { type: "application/pdf" }));
+    dt.items.add(new File([Uint8Array.from(bytes)], "dropped.pdf", { type: "application/pdf" }));
     return dt;
-  });
+  }, Array.from(await sample.save()));
   await page.locator("#fileDropZone").dispatchEvent("drop", { dataTransfer: data });
   await expect(page.locator("#uploadedFilesList")).toContainText("dropped.pdf");
   await run(page, "#processBtn");
@@ -340,7 +341,7 @@ test("scanned image takes the actual OCR path without external requests", async 
     if (/^https?:/.test(request.url()) && !request.url().startsWith("http://127.0.0.1:3417/")) external.push(request.url());
   });
   await page.goto("/?tool=ocr-pdf");
-  const base64 = await page.evaluate(async () => {
+  const png = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 900;
     canvas.height = 350;
@@ -350,13 +351,13 @@ test("scanned image takes the actual OCR path without external requests", async 
     ctx.fillStyle = "black";
     ctx.font = "bold 58px Arial";
     ctx.fillText("DOCUMENT TEST", 65, 170);
-    const pdf = await window.PDFLib.PDFDocument.create();
-    const image = await pdf.embedPng(canvas.toDataURL("image/png"));
-    pdf.addPage([450, 175]).drawImage(image, { x: 0, y: 0, width: 450, height: 175 });
-    return btoa(String.fromCharCode(...await pdf.save()));
+    return canvas.toDataURL("image/png");
   });
+  const pdf = await PDFDocument.create();
+  const image = await pdf.embedPng(png);
+  pdf.addPage([450, 175]).drawImage(image, { x: 0, y: 0, width: 450, height: 175 });
   await page.locator("#primaryFileInput").setInputFiles({
-    name: "scan.pdf", mimeType: "application/pdf", buffer: Buffer.from(base64, "base64"),
+    name: "scan.pdf", mimeType: "application/pdf", buffer: Buffer.from(await pdf.save()),
   });
   const { bytes } = await run(page, "#processBtn");
   expect(bytes.toString()).toContain("DOCUMENT TEST");
