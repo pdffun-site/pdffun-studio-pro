@@ -61,20 +61,40 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Install the reference Wrangler CLI
+        shell: pwsh
+        run: npm.cmd install --global wrangler@4.50.0
       - name: Build and verify a route-disabled staging configuration
         shell: pwsh
         run: |
-          ./scripts/Prepare-Staging.ps1 -ExpectedCommit $env:GITHUB_SHA `
-            -AccountId '11111111111111111111111111111111' `
-            -AccountSubdomain 'staging-ci-fixture.workers.dev' `
-            -DatabaseName 'staging-ci-fixture-db' `
-            -DatabaseId '11111111-1111-4111-8111-111111111111' `
-            -InstallDependencies
+          $staging = @{
+            ExpectedCommit = $env:GITHUB_SHA
+            AccountId = '11111111111111111111111111111111'
+            AccountSubdomain = 'staging-ci-fixture.workers.dev'
+            DatabaseName = 'staging-ci-fixture-db'
+            DatabaseId = '11111111-1111-4111-8111-111111111111'
+            ExpectedWranglerVersion = '4.50.0'
+          }
+          ./scripts/Prepare-Staging.ps1 @staging -InstallDependencies
           git check-ignore server/wrangler.cardfree.local.toml
           if ($LASTEXITCODE -ne 0) { throw 'Generated staging config is not ignored by Git.' }
           $config = Get-Content -LiteralPath server/wrangler.cardfree.local.toml
           foreach ($expected in @('workers_dev = false', 'preview_urls = false', 'USAGE_ANALYTICS_ENABLED = "false"')) {
             if ($expected -cnotin $config) { throw "Missing safety setting: $expected" }
+          }
+          $checksum = (Get-FileHash -LiteralPath server/wrangler.cardfree.local.toml -Algorithm SHA256).Hash
+          ./scripts/Prepare-Staging.ps1 @staging -ExpectedConfigSha256 $checksum
+          try {
+            ./scripts/Prepare-Staging.ps1 @staging -ExpectedConfigSha256 ('0' * 64)
+            throw 'An incorrect checksum was accepted.'
+          } catch {
+            if ($_.Exception.Message -ne 'The generated config checksum differs from the reviewed checksum.') { throw }
+          }
+          try {
+            ./scripts/Prepare-Staging.ps1 @staging -VerifyCloudflare
+            throw 'CI was allowed to request a Cloudflare token.'
+          } catch {
+            if ($_.Exception.Message -ne 'Cloudflare credential prompts are available only in a trusted local terminal.') { throw }
           }
       - name: Verify the requested d66adbfc commit under Node 24
         if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Verify Windows staging preparation')
