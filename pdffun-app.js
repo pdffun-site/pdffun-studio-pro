@@ -874,6 +874,21 @@
 
   window.triggerDownload = function () {
     if (!state.outputBlob) return;
+    if (typeof window.PDFFunAndroid?.save === "function") {
+      const { outputBlob, outputFilename } = state;
+      if (outputBlob.size > 16 * 1024 * 1024) {
+        reportError(Error("The Android test app supports saving files up to 16 MiB."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const data = String(reader.result);
+        window.PDFFunAndroid.save(outputFilename || "output.pdf", outputBlob.type, data.slice(data.indexOf(",") + 1));
+      };
+      reader.onerror = () => reportError(Error("The Android test app could not read this export."));
+      reader.readAsDataURL(outputBlob);
+      return;
+    }
     const url = URL.createObjectURL(state.outputBlob);
     const a = document.createElement("a");
     a.href = url;

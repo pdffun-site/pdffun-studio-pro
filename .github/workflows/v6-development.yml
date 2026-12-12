@@ -128,3 +128,24 @@ jobs:
           } finally {
             Pop-Location
           }
+
+  android-test-apk:
+    if: github.ref == 'refs/heads/development/v6-ultimate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/build-android-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdffun-android-offline-test
+          path: |
+            dist-android/pdffun-offline-test.apk
+            dist-android/pdffun-offline-test.apk.sha256
+          if-no-files-found: error
+          retention-days: 7

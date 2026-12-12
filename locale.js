@@ -243,6 +243,174 @@
       "emptyPreview": "Selecione um arquivo ou teste um exemplo para visualizar.",
       "skipContent": "Pular para o conteúdo",
     },
+    it: {
+      "skipContent": "Vai al contenuto",
+      "accountTitle": "Account",
+      "continueGoogle": "Continua con Google",
+      "superAdmin": "Super amministratore",
+      "signOut": "Esci",
+      "accountSetup": "L'accesso con Google deve ancora essere configurato per l'anteprima privata.",
+      "accountRetry": "Accesso con Google non riuscito. Riprova.",
+      "accountWelcome": "Accedi o crea un account con Google.",
+      "accountUnavailable": "Le informazioni dell'account non sono disponibili.",
+      "usageTitle": "Statistiche di utilizzo",
+      "usageChoice": "Condividi il numero di operazioni completate",
+      "usageDetails": "Condividi il nome dello strumento e il conteggio giornaliero. I conteggi degli ospiti sono aggregati senza identificatori. Se accedi, i conteggi sono associati al tuo account. Documenti e nomi dei file rimangono sul tuo dispositivo.",
+      "workspace": "La mia area di lavoro",
+      "workspacePrivacy": "Preferiti e cronologia rimangono in questo browser. Documenti e nomi dei file non vengono salvati qui.",
+      "browse": "Sfoglia gli strumenti",
+      "favorites": "Preferiti",
+      "recent": "Usati di recente",
+      "clearHistory": "Cancella cronologia",
+      "remove": "Rimuovi",
+      "emptyFavorites": "Salva uno strumento qui per ritrovarlo rapidamente.",
+      "emptyRecent": "Qui compariranno gli strumenti che hai usato.",
+      "all": "Tutti gli strumenti",
+      "organize": "Organizza",
+      "convert-from": "Converti da PDF",
+      "convert-to": "Converti in PDF",
+      "optimize": "Comprimi e riconosci testo",
+      "security": "Sicurezza",
+      "ai": "Analizza",
+      "generators": "Crea",
+      "titleStart": "La tua area di lavoro per i PDF.",
+      "titleEnd": "Sul tuo dispositivo.",
+      "heroDescription": "Organizza, converti e controlla i documenti nel browser.",
+      "search": "Cerca strumenti PDF",
+      "searchPlaceholder": "Cerca uno strumento, ad esempio Unisci PDF",
+      "toolLibrary": "Libreria degli strumenti",
+      "privacy": "Privacy",
+      "free": "Uso gratuito",
+      "local": "Elaborazione locale dei file",
+      "watermark": "Nessuna filigrana obbligatoria",
+      "open": "Apri strumento",
+      "noResults": "Nessuno strumento corrispondente.",
+      "favorite": "Salva nei preferiti",
+      "favorited": "Salvato nei preferiti",
+      "light": "Tema chiaro",
+      "dark": "Tema scuro",
+      "language": "Lingua",
+      "selectFiles": "Seleziona file",
+      "run": "Esegui strumento",
+      "sample": "Prova un esempio",
+      "download": "Scarica",
+      "close": "Chiudi",
+      "drop": "Oppure trascina qui i file",
+      "preview": "Anteprima",
+      "emptyPreview": "Seleziona un file o prova un esempio per vedere l'anteprima."
+    },
+    id: {
+      "skipContent": "Lompat ke konten",
+      "accountTitle": "Akun",
+      "continueGoogle": "Lanjutkan dengan Google",
+      "superAdmin": "Admin Utama",
+      "signOut": "Keluar",
+      "accountSetup": "Login Google belum dikonfigurasi untuk pratinjau privat.",
+      "accountRetry": "Login Google gagal. Coba lagi.",
+      "accountWelcome": "Masuk atau buat akun dengan Google.",
+      "accountUnavailable": "Informasi akun tidak tersedia.",
+      "usageTitle": "Analitik penggunaan",
+      "usageChoice": "Bagikan jumlah penggunaan alat yang selesai",
+      "usageDetails": "Bagikan nama alat dan jumlah penggunaan harian. Penggunaan tamu digabungkan tanpa pengenal. Jika Anda masuk, jumlah penggunaan dikaitkan dengan akun Anda. Dokumen dan nama file tetap di perangkat Anda.",
+      "workspace": "Ruang kerja saya",
+      "workspacePrivacy": "Favorit dan riwayat alat tetap berada di browser ini. Dokumen dan nama file tidak disimpan di sini.",
+      "browse": "Jelajahi alat",
+      "favorites": "Favorit",
+      "recent": "Baru digunakan",
+      "clearHistory": "Hapus riwayat",
+      "remove": "Hapus",
+      "emptyFavorites": "Simpan alat di sini untuk akses cepat.",
+      "emptyRecent": "Alat yang sudah digunakan akan muncul di sini.",
+      "all": "Semua alat",
+      "organize": "Atur",
+      "convert-from": "Konversi dari PDF",
+      "convert-to": "Konversi ke PDF",
+      "optimize": "Kompresi dan pengenalan teks",
+      "security": "Keamanan",
+      "ai": "Analisis",
+      "generators": "Buat",
+      "titleStart": "Ruang kerja PDF Anda.",
+      "titleEnd": "Di perangkat Anda.",
+      "heroDescription": "Atur, konversi, dan periksa dokumen di browser.",
+      "search": "Cari alat PDF",
+      "searchPlaceholder": "Cari alat, misalnya Gabungkan PDF",
+      "toolLibrary": "Pustaka alat",
+      "privacy": "Privasi",
+      "free": "Gratis digunakan",
+      "local": "Pemrosesan file di perangkat",
+      "watermark": "Tanpa tanda air wajib",
+      "open": "Buka alat",
+      "noResults": "Tidak ada alat yang cocok.",
+      "favorite": "Simpan ke favorit",
+      "favorited": "Disimpan ke favorit",
+      "light": "Tema terang",
+      "dark": "Tema gelap",
+      "language": "Bahasa",
+      "selectFiles": "Pilih file",
+      "run": "Jalankan alat",
+      "sample": "Coba contoh",
+      "download": "Unduh",
+      "close": "Tutup",
+      "drop": "Atau lepaskan file di sini",
+      "preview": "Pratinjau",
+      "emptyPreview": "Pilih file atau coba contoh untuk melihat pratinjau."
+    },
+    hi: {
+      "skipContent": "सामग्री पर जाएँ",
+      "accountTitle": "खाता",
+      "continueGoogle": "Google से जारी रखें",
+      "superAdmin": "मुख्य व्यवस्थापक",
+      "signOut": "साइन आउट करें",
+      "accountSetup": "निजी पूर्वावलोकन के लिए Google साइन-इन अभी सेट नहीं है।",
+      "accountRetry": "Google साइन-इन नहीं हो सका। फिर कोशिश करें।",
+      "accountWelcome": "Google से साइन इन करें या खाता बनाएँ।",
+      "accountUnavailable": "खाते की जानकारी उपलब्ध नहीं है।",
+      "usageTitle": "उपयोग के आँकड़े",
+      "usageChoice": "पूरे हुए उपयोगों की संख्या साझा करें",
+      "usageDetails": "टूल का नाम और रोज़ाना उपयोग की संख्या साझा करें। अतिथि उपयोग की गिनती बिना पहचान के जोड़ी जाती है। साइन इन करने पर गिनती आपके खाते से जुड़ जाती है। दस्तावेज़ और फ़ाइलों के नाम आपके डिवाइस पर रहते हैं।",
+      "workspace": "मेरा कार्यक्षेत्र",
+      "workspacePrivacy": "पसंदीदा टूल और उपयोग का इतिहास इसी ब्राउज़र में रहता है। दस्तावेज़ और फ़ाइलों के नाम यहाँ सेव नहीं होते।",
+      "browse": "टूल देखें",
+      "favorites": "पसंदीदा",
+      "recent": "हाल में इस्तेमाल किए गए",
+      "clearHistory": "इतिहास मिटाएँ",
+      "remove": "हटाएँ",
+      "emptyFavorites": "टूल को जल्दी खोलने के लिए यहाँ सेव करें।",
+      "emptyRecent": "इस्तेमाल किए गए टूल यहाँ दिखेंगे।",
+      "all": "सभी टूल",
+      "organize": "व्यवस्थित करें",
+      "convert-from": "PDF से बदलें",
+      "convert-to": "PDF में बदलें",
+      "optimize": "कंप्रेस करें और टेक्स्ट पहचानें",
+      "security": "सुरक्षा",
+      "ai": "विश्लेषण करें",
+      "generators": "बनाएँ",
+      "titleStart": "आपका PDF कार्यक्षेत्र।",
+      "titleEnd": "आपके डिवाइस पर।",
+      "heroDescription": "अपने ब्राउज़र में दस्तावेज़ व्यवस्थित करें, बदलें और जाँचें।",
+      "search": "PDF टूल खोजें",
+      "searchPlaceholder": "टूल खोजें, जैसे PDF जोड़ें",
+      "toolLibrary": "टूल लाइब्रेरी",
+      "privacy": "गोपनीयता",
+      "free": "मुफ़्त उपयोग",
+      "local": "डिवाइस पर फ़ाइल प्रोसेसिंग",
+      "watermark": "कोई अनिवार्य वॉटरमार्क नहीं",
+      "open": "टूल खोलें",
+      "noResults": "कोई मिलता-जुलता टूल नहीं मिला।",
+      "favorite": "पसंदीदा में जोड़ें",
+      "favorited": "पसंदीदा में सेव है",
+      "light": "हल्का मोड",
+      "dark": "गहरा मोड",
+      "language": "भाषा",
+      "selectFiles": "फ़ाइलें चुनें",
+      "run": "टूल चलाएँ",
+      "sample": "नमूना आज़माएँ",
+      "download": "डाउनलोड करें",
+      "close": "बंद करें",
+      "drop": "या फ़ाइलें यहाँ छोड़ें",
+      "preview": "पूर्वावलोकन",
+      "emptyPreview": "पूर्वावलोकन देखने के लिए फ़ाइल चुनें या नमूना आज़माएँ।"
+    },
     es: {
       skipContent: "Saltar al contenido",
       accountTitle: "Cuenta", continueGoogle: "Continuar con Google", superAdmin: "Superadministración", signOut: "Cerrar sesión", accountSetup: "El acceso con Google está pendiente de configuración en la vista privada.", accountRetry: "No se pudo iniciar sesión con Google. Vuelve a intentarlo.", accountWelcome: "Inicia sesión o crea una cuenta con Google.", accountUnavailable: "La información de la cuenta no está disponible.",
@@ -360,72 +528,78 @@
     "redact-pdf-rectangle": ["Censurar una zona rectangular PDF", "Caviarder un rectangle dans un PDF"],
   };
 
-  const rtlToolNames = {
+  const commonToolNames = {
     "merge-pdf": [
       "دمج ملفات PDF",
-      "PDF فائلیں ضم کریں"
+      "PDF فائلیں ضم کریں",
+      "PDFs zusammenführen",
+      "Unir PDFs",
+      "Unisci PDF",
+      "Gabungkan PDF",
+      "PDF जोड़ें"
     ],
     "split-pdf": [
       "تقسيم PDF",
-      "PDF تقسیم کریں"
+      "PDF تقسیم کریں",
+      "PDF teilen",
+      "Dividir PDF",
+      "Dividi PDF",
+      "Pisahkan PDF",
+      "PDF बाँटें"
     ],
     "rotate-pdf": [
       "تدوير PDF",
-      "PDF گھمائیں"
+      "PDF گھمائیں",
+      "PDF drehen",
+      "Girar PDF",
+      "Ruota PDF",
+      "Putar PDF",
+      "PDF घुमाएँ"
     ],
     "compress-pdf": [
       "إعادة حفظ PDF دون فقدان",
-      "PDF بغیر معیار گھٹائے دوبارہ محفوظ کریں"
+      "PDF بغیر معیار گھٹائے دوبارہ محفوظ کریں",
+      "PDF verlustfrei neu speichern",
+      "Salvar PDF sem perda",
+      "Salva PDF senza perdita",
+      "Simpan ulang PDF tanpa kehilangan kualitas",
+      "PDF को बिना गुणवत्ता घटाए सेव करें"
     ],
     "pdf-to-text": [
       "تحويل PDF إلى نص",
-      "PDF سے متن نکالیں"
+      "PDF سے متن نکالیں",
+      "PDF in Text umwandeln",
+      "Converter PDF em texto",
+      "Converti PDF in testo",
+      "Konversi PDF ke teks",
+      "PDF से टेक्स्ट निकालें"
     ],
     "jpg-to-pdf": [
       "تحويل JPG إلى PDF",
-      "JPG کو PDF میں تبدیل کریں"
+      "JPG کو PDF میں تبدیل کریں",
+      "JPG in PDF umwandeln",
+      "Converter JPG em PDF",
+      "Converti JPG in PDF",
+      "Konversi JPG ke PDF",
+      "JPG को PDF में बदलें"
     ],
     "blank-pdf": [
       "إنشاء PDF فارغ",
-      "خالی PDF بنائیں"
+      "خالی PDF بنائیں",
+      "Leeres PDF erstellen",
+      "Criar PDF vazio",
+      "Crea un PDF vuoto",
+      "Buat PDF kosong",
+      "खाली PDF बनाएँ"
     ],
     "ocr-pdf": [
       "استخراج النص من PDF بالتعرّف الضوئي",
-      "OCR سے PDF کا متن نکالیں"
-    ]
-  };
-  const additionalToolNames = {
-    "merge-pdf": [
-      "PDFs zusammenführen",
-      "Unir PDFs"
-    ],
-    "split-pdf": [
-      "PDF teilen",
-      "Dividir PDF"
-    ],
-    "rotate-pdf": [
-      "PDF drehen",
-      "Girar PDF"
-    ],
-    "compress-pdf": [
-      "PDF verlustfrei neu speichern",
-      "Salvar PDF sem perda"
-    ],
-    "pdf-to-text": [
-      "PDF in Text umwandeln",
-      "Converter PDF em texto"
-    ],
-    "jpg-to-pdf": [
-      "JPG in PDF umwandeln",
-      "Converter JPG em PDF"
-    ],
-    "blank-pdf": [
-      "Leeres PDF erstellen",
-      "Criar PDF vazio"
-    ],
-    "ocr-pdf": [
+      "OCR سے PDF کا متن نکالیں",
       "Text aus PDF erkennen",
-      "Extrair texto do PDF com OCR"
+      "Extrair texto do PDF com OCR",
+      "Estrai testo da PDF con OCR",
+      "Ekstrak teks dari PDF dengan OCR",
+      "OCR से PDF का टेक्स्ट निकालें"
     ]
   };
   const rtlLanguages = new Set(["ar", "ur"]);
@@ -450,8 +624,7 @@
     get,
     render,
     current: () => language,
-    toolName: tool => rtlToolNames[tool.id]?.[{ ar: 0, ur: 1 }[language]] ||
-      additionalToolNames[tool.id]?.[{ de: 0, pt: 1 }[language]] ||
+    toolName: tool => commonToolNames[tool.id]?.[{ ar: 0, ur: 1, de: 2, pt: 3, it: 4, id: 5, hi: 6 }[language]] ||
       toolNames[tool.id]?.[{ es: 0, fr: 1 }[language]] || tool.name,
     change(locale) {
       if (!Object.hasOwn(translations, locale)) return;

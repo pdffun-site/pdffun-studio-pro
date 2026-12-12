@@ -7,3 +7,5 @@ playwright-report/
 
 server/wrangler.cardfree.local.toml
 server/wrangler.cardfree.staging.toml
+
+dist-android/

@@ -19,3 +19,19 @@ test("mobile keyboard navigation skips to a translated workspace", async ({ page
   await expect(page.locator("#activeToolTitle")).toHaveText("Unir PDFs");
   await expect(page.locator("html")).toHaveAttribute("lang", "pt");
 });
+
+for (const language of [
+  { code: "it", merge: "Unisci PDF" },
+  { code: "id", merge: "Gabungkan PDF" },
+  { code: "hi", merge: "PDF जोड़ें" },
+]) {
+  test(`${language.code} localizes the active tool and survives a reload`, async ({ page }) => {
+    await page.goto("/?tool=merge-pdf");
+    await page.locator("#pdffunLocale").selectOption(language.code);
+    await expect(page.locator("#activeToolTitle")).toHaveText(language.merge);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.locator("#activeToolTitle")).toHaveText(language.merge);
+  });
+}

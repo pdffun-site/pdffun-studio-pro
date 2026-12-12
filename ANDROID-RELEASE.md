@@ -18,3 +18,9 @@ A Trusted Web Activity must verify the exact HTTPS origin with Digital Asset Lin
 - Keep the prior APK and its signing key available for rollback. Verify the new version on the device before distribution.
 
 This preparation does not publish an APK, upload a signing key, or modify any live origin.
+
+## Offline test APK
+
+Development CI builds `pdffun-offline-test.apk` with the installed Android SDK and a disposable test signing key. It bundles the public-source tool files in private build mode and has no Internet permission. It omits Google sign-in, analytics, advertising, and the service worker. No domain association is needed for this test wrapper. CI verifies the APK signature, package contents, and alignment.
+
+On an Android 8.0 or newer test device, sideload the APK from a trusted Actions artifact, then confirm document selection, native saving and output reopening. The test wrapper caps an individual export at 16 MiB. Its test key changes between builds, so installing a later test build can require removing the previous test app. Preserve this APK only for QA and use a stable owner-controlled key for a future release.
